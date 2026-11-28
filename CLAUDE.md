@@ -30,7 +30,7 @@ The VEC also has a live XML results feed with per-polling-place files, but it ne
 
 ## Schema
 
-- `districts(id, name, source, updated, loaded_at)`: `updated` is the page's "Last updated" time, Melbourne local, no zone. `loaded_at` is UTC.
+- `districts(id, name, source, updated, updated_utc, loaded_at)`: `updated` is the page's "Last updated" time as published (Melbourne local, no zone); `updated_utc` is the same instant in UTC (`melbourneToUtc`, following daylight saving). `loaded_at` is UTC.
 - `columns(district_id, pos, name, affiliation, rpp, kind)`: `kind` is `candidate` | `informal` | `total`. `affiliation` is the page's label; `rpp` is the registered party from nominations.
 - `venues(id, district_id, section, name, is_total)`: `section` is `Ordinary votes`, `Early voting centres` or `Declaration votes`. The grand total row has a null section.
 - `votes(venue_id, pos, votes)`; `meta(key, value)` holds `index_updated` from the last clean full crawl.
@@ -61,4 +61,6 @@ Vote share is calculated against formal votes (`total` minus `informal`), as the
 - Use single-select dropdowns with an "All" option (`like '%'`), not multi-selects with `selectAllByDefault`. During the build, a multi-select fills in one option at a time and each intermediate `IN (…)` list prerenders another full copy of the results: about 1 GB against GitHub Pages' 1 GB limit, versus about 90 MB now.
 - `VITE_EVIDENCE_SPA=true` builds have no HTML entry point in this version, so they can't be hosted as is.
 - Share cells are HTML (`contentType=html`) tinted with the party colour; a hidden zero-padded prefix makes the column sort numerically.
-- Show VEC times as text with "AEDT": as timestamps, Evidence treats them as UTC-relative and shifts the date.
+- Times: the SQLite connector turns any string with two hyphens into a date, reading zone-less ones in the build machine's zone (UTC in CI). Pass UTC instants (`...Z`) and format them in the browser with `timeZone: 'Australia/Melbourne'`, or pass text without hyphens (e.g. `dd/mm hh:mm`).
+- `partials/freshness.md` is included at the top of every page: the latest VEC update, oldest district update and last check, in Melbourne time.
+- `toLocaleString` throws if `dateStyle`/`timeStyle` are combined with `timeZoneName`; in a page `<script>`, that fails the build's prerender with a bare 500.
