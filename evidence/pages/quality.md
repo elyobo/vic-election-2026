@@ -3,6 +3,9 @@ title: Data quality
 full_width: true
 ---
 
+{@partial "freshness.md"}
+
+
 **Hard checks** fail the load, so anything shown here has passed them: every voting centre, section subtotal and district total reconciles with the page's own totals; every candidate on a page matches exactly one nominated candidate; each registered party appears under one ballot label.
 
 **Soft signals** below can legitimately happen, especially mid-count, but are worth a look.
@@ -48,8 +51,7 @@ Centres reporting counts those with any votes; some, such as "Other early votes"
 ```sql districts
 select
     district,
-    -- VEC times are Melbourne local with no zone; as text so Evidence doesn't shift them to UTC.
-    strftime(updated::timestamp, '%d/%m %H:%M') || ' AEDT' as updated,
+    updated,
     venues_reporting::double / venues as reporting_share,
     total_votes,
     informal_rate,
@@ -61,7 +63,7 @@ order by informal_rate desc
 
 <DataTable data={districts} search=true rows=88>
     <Column id=district />
-    <Column id=updated title="Page updated" />
+    <Column id=updated title="Page updated (Melbourne)" />
     <Column id=reporting_share title="Centres reporting" fmt=pct0 />
     <Column id=total_votes title="Votes" fmt=num0 />
     <Column id=informal_rate title="Informal" fmt=pct1 contentType=colorscale colorScale={['#fdf3e7', '#c2610c']} />

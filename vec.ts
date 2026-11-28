@@ -69,6 +69,21 @@ const kindOf = (name: string): Kind =>
   name === "Informal votes" ? "informal" : name === "Total votes polled" ? "total" : "candidate";
 
 // "Sunday, 29 November 2026 09:05:11" -> "2026-11-29T09:05:11" (Melbourne local time, as published).
+/** "2026-11-29T09:30:11" in Melbourne local time -> "2026-11-28T22:30:11Z", following daylight saving. */
+export function melbourneToUtc(local: string) {
+  const [y, mo, d, h, mi, s] = local.split(/[-T:]/).map(Number);
+  const wall = Date.UTC(y, mo - 1, d, h, mi, s);
+  const parts = (ms: number) =>
+    Object.fromEntries(MELBOURNE.formatToParts(ms).map((p) => [p.type, Number(p.value)])) as Record<string, number>;
+  const offset = (ms: number) => { const p = parts(ms); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms; };
+  const utc = wall - offset(wall - offset(wall)); // second pass settles times near a daylight saving change
+  return new Date(utc).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+const MELBOURNE = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Melbourne", hourCycle: "h23",
+  year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+});
+
 const isoLocal = (s: string) => {
   const m = s.match(/(\d{1,2}) (\w+) (\d{4}) (\d{2}:\d{2}:\d{2})/);
   const month = m && MONTHS.indexOf(m[2]) + 1;
@@ -159,7 +174,7 @@ export function open(path = ":memory:") {
   db.run("PRAGMA foreign_keys = ON");
   db.run(`
     CREATE TABLE IF NOT EXISTS districts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL,
-      updated TEXT, loaded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ')));
+      updated TEXT, updated_utc TEXT, loaded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ')));
     CREATE TABLE IF NOT EXISTS columns (district_id INTEGER NOT NULL REFERENCES districts ON DELETE CASCADE,
       pos INTEGER NOT NULL, name TEXT NOT NULL, affiliation TEXT, rpp TEXT,
       kind TEXT NOT NULL CHECK (kind IN ('candidate', 'informal', 'total')), PRIMARY KEY (district_id, pos));
@@ -224,8 +239,8 @@ export function open(path = ":memory:") {
 export function load(db: Database, p: Parsed, source: string) {
   db.transaction(() => {
     db.run("DELETE FROM districts WHERE name = ?", [p.district]);
-    const { id } = db.query("INSERT INTO districts (name, source, updated) VALUES (?, ?, ?) RETURNING id")
-      .get(p.district, source, p.updated) as { id: number };
+    const { id } = db.query("INSERT INTO districts (name, source, updated, updated_utc) VALUES (?, ?, ?, ?) RETURNING id")
+      .get(p.district, source, p.updated, p.updated && melbourneToUtc(p.updated)) as { id: number };
     const insCol = db.prepare("INSERT INTO columns (district_id, pos, name, affiliation, rpp, kind) VALUES (?, ?, ?, ?, ?, ?)");
     p.columns.forEach((c, pos) => insCol.run(id, pos, c.name, c.affiliation, c.rpp ?? null, c.kind));
     const insVenue = db.prepare("INSERT INTO venues (district_id, section, name, is_total) VALUES (?, ?, ?, ?) RETURNING id");

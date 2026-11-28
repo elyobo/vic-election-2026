@@ -3,7 +3,10 @@ title: First preferences by voting centre
 full_width: true
 ---
 
-Provisional Legislative Assembly counts from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Search the table to find a candidate.
+{@partial "freshness.md"}
+
+
+Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Search the table to find a candidate.
 
 ```sql districts
 select distinct district from vec.results order by 1

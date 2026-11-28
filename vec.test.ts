@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import nominations from "./seeds/candidates.json";
-import { check, districtUrl, ambiguousParties, fetchText, inkFor, parseIndex, repair, load, open, parse, type Parsed } from "./vec";
+import { check, districtUrl, ambiguousParties, fetchText, inkFor, melbourneToUtc, parseIndex, repair, load, open, parse, type Parsed } from "./vec";
 
 // Frozen copy of the Richmond page as saved on 2026-11-29; the live page keeps changing.
 const fixture = await Bun.file(`${import.meta.dir}/fixtures/richmond.htm`).text();
@@ -306,4 +306,17 @@ describe("party colours", () => {
     expect(colour("APONSO, Charles")).toEqual({ colour: "#1c4f9c", ink: "#ffffff" });
     expect(colour("MEYER, David")).toEqual({ colour: "#9e9e9e", ink: "#1a1a1a" });
   });
+});
+
+test("melbourneToUtc follows Melbourne daylight saving", () => {
+  expect(melbourneToUtc("2026-11-29T09:30:11")).toBe("2026-11-28T22:30:11Z"); // AEDT, UTC+11
+  expect(melbourneToUtc("2026-07-01T12:00:00")).toBe("2026-07-01T02:00:00Z"); // AEST, UTC+10
+  expect(melbourneToUtc("2026-04-05T01:30:00")).toBe("2026-04-04T14:30:00Z"); // before 3am AEDT ends
+  expect(melbourneToUtc("2026-04-05T03:30:00")).toBe("2026-04-04T17:30:00Z"); // after
+});
+
+test("load stores the published time and its UTC equivalent", async () => {
+  const db = open();
+  load(db, repair(await parse(fixture), nominations), "fixture");
+  expect(db.query("SELECT updated, updated_utc FROM districts").get()).toEqual({ updated: "2026-11-29T04:00:57", updated_utc: "2026-11-28T17:00:57Z" });
 });
