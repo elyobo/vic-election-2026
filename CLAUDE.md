@@ -17,7 +17,6 @@ The VEC also has a live XML results feed with per-polling-place files, but it ne
 - `mise run extract`: `bun extract.ts --all`. Skips the crawl if the index page's "Last updated" matches the last clean full crawl; otherwise fetches every district, at most 10 at a time. Also takes district names, URLs or saved `.htm` files. Exits non-zero on any fetch, parse, nomination-matching or totals failure. Prints the quality summary.
 - `mise run view`: extract, load into Evidence and open the dev server in the browser. `mise run sources` / `mise run dev` do the last two steps separately. First time: `mise run deps`.
 - `bun test`: runs against frozen pages in `fixtures/` (saved 2026-11-29) and a local Bun server, never the network.
-- `bun greens.ts [district] [out.html]`: Greens share-by-voting-centre heatmap table for one district.
 
 ## Files
 
