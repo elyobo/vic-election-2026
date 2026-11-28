@@ -1,0 +1,264 @@
+import { Database } from "bun:sqlite";
+import partyColours from "./seeds/party_colours.json";
+
+export const INDEX_URL = "https://www.vec.vic.gov.au/results/2026-results/district-election-page";
+const BASE = `${INDEX_URL}/results-by-district`;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+export type Kind = "candidate" | "informal" | "total";
+/** `affiliation` is the label printed on the results page; `rpp` is the registered party from the nominations list. */
+export type Column = { name: string; affiliation: string | null; kind: Kind; rpp?: string | null };
+/** District -> ballot name -> registered party (null if none), from seeds/candidates.json. */
+export type Nominations = Record<string, Record<string, string | null>>;
+export type Row = { section: string | null; name: string; isTotal: boolean; counts: number[] };
+export type Parsed = { district: string; updated: string | null; columns: Column[]; rows: Row[] };
+
+export const districtUrl = (district: string) => {
+  const slug = `${district.trim().replace(/\s+/g, "-")}-District-results`;
+  return `${BASE}/${slug}/${slug}-by-voting-centre`;
+};
+
+/**
+ * GET with retries on network errors, 429 and 5xx, honouring Retry-After (seconds).
+ * The VEC sends `no-store` with no ETag or Last-Modified, so there is nothing to revalidate against.
+ */
+export async function fetchText(url: string, { attempts = 4, baseDelayMs = 1000 } = {}): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    let retryAfter: number | null = null;
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.text();
+      const err = new Error(`${url}: HTTP ${r.status}`);
+      if (r.status !== 429 && r.status < 500) throw Object.assign(err, { fatal: true });
+      retryAfter = Number(r.headers.get("retry-after")) || null;
+      if (attempt >= attempts) throw err;
+    } catch (e) {
+      if ((e as { fatal?: boolean }).fatal || attempt >= attempts) throw e;
+    }
+    await Bun.sleep(retryAfter ? retryAfter * 1000 : baseDelayMs * 2 ** (attempt - 1) * (0.5 + Math.random()));
+  }
+}
+
+/** District names linked from the district election index page, and its site-wide "Last updated" time. */
+export async function parseIndex(html: string) {
+  const names = new Set<string>();
+  let updated: string | null = null;
+  let text = "";
+  await new HTMLRewriter()
+    .on("a.results-area-link[data-area-name]", {
+      element(el) {
+        const m = el.getAttribute("data-area-name")!.match(/^(.+) District$/);
+        if (m) names.add(m[1]);
+      },
+    })
+    .on("p", {
+      text(t) { text += t.text; },
+      element(el) { text = ""; el.onEndTag(() => { if (text.includes("Last updated:")) updated ??= isoLocal(text); }); },
+    })
+    .transform(new Response(html))
+    .text();
+  return { districts: [...names].sort(), updated };
+}
+
+// HTMLRewriter passes text through undecoded; the VEC pages only use decimal entities and the basic named ones.
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decode = (s: string) =>
+  s.replace(/&(?:#(\d+)|(\w+));/g, (m, dec, name) => (dec ? String.fromCodePoint(+dec) : NAMED[name] ?? m));
+const clean = (s: string) => decode(s).replace(/\s+/g, " ").trim();
+const kindOf = (name: string): Kind =>
+  name === "Informal votes" ? "informal" : name === "Total votes polled" ? "total" : "candidate";
+
+// "Sunday, 29 November 2026 09:05:11" -> "2026-11-29T09:05:11" (Melbourne local time, as published).
+const isoLocal = (s: string) => {
+  const m = s.match(/(\d{1,2}) (\w+) (\d{4}) (\d{2}:\d{2}:\d{2})/);
+  const month = m && MONTHS.indexOf(m[2]) + 1;
+  if (!m || !month) return null;
+  return `${m[3]}-${String(month).padStart(2, "0")}-${m[1].padStart(2, "0")}T${m[4]}`;
+};
+
+export async function parse(html: string): Promise<Parsed> {
+  let title = "";
+  let updated: string | null = null;
+  const columns: Omit<Column, "kind">[] = [];
+  const raw: string[][] = [];
+  let row: string[] = [];
+  let text = "";
+  const capture = (done: (s: string) => void) => ({
+    text(t: { text: string }) { text += t.text; },
+    element(el: HTMLRewriterTypes.Element) { text = ""; el.onEndTag(() => done(clean(text))); },
+  });
+
+  await new HTMLRewriter()
+    .on("h1", capture((s) => { title ||= s; }))
+    .on("p", capture((s) => { if (s.startsWith("Last updated:")) updated ??= isoLocal(s); }))
+    .on("table thead th a", capture((s) => { columns.push({ name: s, affiliation: null }); }))
+    .on("table thead th div div", capture((s) => { columns.at(-1)!.affiliation = s || null; }))
+    .on("table tbody tr", { element(el) { row = []; el.onEndTag(() => { raw.push(row); }); } })
+    .on("table tbody td", capture((s) => { row.push(s); }))
+    .transform(new Response(html))
+    .text();
+
+  const district = title.match(/^(.+?) district results by voting centre$/i)?.[1];
+  if (!district) throw new Error(`not a district-by-voting-centre page (h1: ${JSON.stringify(title)})`);
+  if (columns.length < 3) throw new Error(`${district}: no results table found`);
+  columns.shift(); // blank corner cell
+
+  const rows: Row[] = [];
+  let section: string | null = null;
+  for (const [name, ...values] of raw) {
+    if (values.length !== columns.length) throw new Error(`${district}/${name}: ${values.length} cells, expected ${columns.length}`);
+    if (values.every((v) => v === "")) { section = name; continue; }
+    if (values.some((v) => v.endsWith("%"))) continue; // derivable from counts
+    const counts = values.map((v, i) => {
+      const n = Number(v.replace(/,/g, ""));
+      if (v === "" || !Number.isInteger(n)) throw new Error(`${district}/${name}[${columns[i].name}]: not a count: ${JSON.stringify(v)}`);
+      return n;
+    });
+    rows.push({ section, name, isTotal: section === null || name.endsWith(" total"), counts });
+  }
+  return { district, updated, columns: columns.map((c) => ({ ...c, kind: kindOf(c.name) })), rows };
+}
+
+/**
+ * Matches page columns to nominated candidates and attaches each one's registered party.
+ * The results pages split hyphenated names at the first hyphen and print the remainder in the party slot,
+ * e.g. "MATTHEWS" / "WARD, Kathleen" or "McGRATH, Sue" / "Ellen"; the real party label is lost.
+ */
+export function repair(p: Parsed, nominations: Nominations): Parsed {
+  const noms = nominations[p.district];
+  if (!noms) throw new Error(`${p.district}: no nominations`);
+  const seen = new Set<string>();
+  const columns = p.columns.map((c) => {
+    if (c.kind !== "candidate") return c;
+    const joined = c.affiliation && `${c.name}-${c.affiliation}`;
+    const fixed = c.name in noms ? c : joined && joined in noms ? { ...c, name: joined, affiliation: null } : null;
+    if (!fixed) throw new Error(`${p.district}: ${JSON.stringify(c.name)} / ${JSON.stringify(c.affiliation)} matches no nominated candidate`);
+    if (seen.has(fixed.name)) throw new Error(`${p.district}: ${fixed.name} appears twice`);
+    seen.add(fixed.name);
+    return { ...fixed, rpp: noms[fixed.name] };
+  });
+  const missing = Object.keys(noms).filter((n) => !seen.has(n));
+  if (missing.length) throw new Error(`${p.district}: nominated but not on the page: ${missing.join("; ")}`);
+  return { ...p, columns };
+}
+
+const GREY = "#9e9e9e";
+
+/** White or near-black text, whichever contrasts more with the colour (WCAG relative luminance). */
+export function inkFor(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (1.05) / (l + 0.05) >= (l + 0.05) / (0.0103 + 0.05) ? "#ffffff" : "#1a1a1a";
+}
+
+export function open(path = ":memory:") {
+  const db = new Database(path, { create: true, strict: true });
+  db.run("PRAGMA foreign_keys = ON");
+  db.run(`
+    CREATE TABLE IF NOT EXISTS districts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL,
+      updated TEXT, loaded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ')));
+    CREATE TABLE IF NOT EXISTS columns (district_id INTEGER NOT NULL REFERENCES districts ON DELETE CASCADE,
+      pos INTEGER NOT NULL, name TEXT NOT NULL, affiliation TEXT, rpp TEXT,
+      kind TEXT NOT NULL CHECK (kind IN ('candidate', 'informal', 'total')), PRIMARY KEY (district_id, pos));
+    CREATE TABLE IF NOT EXISTS venues (id INTEGER PRIMARY KEY,
+      district_id INTEGER NOT NULL REFERENCES districts ON DELETE CASCADE,
+      section TEXT, name TEXT NOT NULL, is_total INTEGER NOT NULL, UNIQUE (district_id, section, name));
+    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+    CREATE TABLE IF NOT EXISTS votes (venue_id INTEGER NOT NULL REFERENCES venues ON DELETE CASCADE,
+      pos INTEGER NOT NULL, votes INTEGER NOT NULL, PRIMARY KEY (venue_id, pos));
+  `);
+  // Static reference data from seeds/party_colours.json; reloaded so edits to the seed take effect.
+  db.run("DROP TABLE IF EXISTS party_colours");
+  db.run("CREATE TABLE party_colours (rpp TEXT PRIMARY KEY, colour TEXT NOT NULL, ink TEXT NOT NULL)");
+  const insColour = db.prepare("INSERT INTO party_colours VALUES (?, ?, ?)");
+  for (const [rpp, colour] of Object.entries(partyColours)) if (colour) insColour.run(rpp, colour, inkFor(colour));
+  // Views are derived, so recreate them to pick up definition changes.
+  db.run(`
+    DROP VIEW IF EXISTS district_quality; DROP VIEW IF EXISTS unexpected_zeros; DROP VIEW IF EXISTS venue_counts; DROP VIEW IF EXISTS candidates;
+    -- party: the page label, else the label other candidates of the same registered party carry (lost to split names).
+    -- colour: Wikipedia's party colour; grey for independents and parties without one.
+    CREATE VIEW candidates AS
+      SELECT c.district_id, c.pos, c.name, c.rpp,
+        COALESCE(c.affiliation, (SELECT MIN(o.affiliation) FROM columns o WHERE o.rpp = c.rpp), c.rpp) AS party,
+        COALESCE(pc.colour, '${GREY}') AS colour, COALESCE(pc.ink, '${inkFor(GREY)}') AS ink
+      FROM columns c LEFT JOIN party_colours pc ON pc.rpp = c.rpp WHERE c.kind = 'candidate';
+    CREATE VIEW venue_counts AS
+      SELECT v.id AS venue_id, v.district_id, v.section, v.name, v.is_total, t.votes AS total, i.votes AS informal, t.votes - i.votes AS formal
+      FROM venues v
+      JOIN columns ct ON ct.district_id = v.district_id AND ct.kind = 'total' JOIN votes t ON t.venue_id = v.id AND t.pos = ct.pos
+      JOIN columns ci ON ci.district_id = v.district_id AND ci.kind = 'informal' JOIN votes i ON i.venue_id = v.id AND i.pos = ci.pos;
+    -- A candidate on 0 at a booth where their district-wide share predicts 5+ votes (Poisson chance of 0 under 1%).
+    CREATE VIEW unexpected_zeros AS
+      SELECT c.district_id, c.name AS candidate, b.venue_id, b.name AS venue, b.formal,
+        1.0 * gx.votes / g.formal * b.formal AS expected
+      FROM candidates c
+      JOIN venue_counts g ON g.district_id = c.district_id AND g.is_total AND g.section IS NULL
+      JOIN votes gx ON gx.venue_id = g.venue_id AND gx.pos = c.pos
+      JOIN venue_counts b ON b.district_id = c.district_id AND NOT b.is_total
+      JOIN votes x ON x.venue_id = b.venue_id AND x.pos = c.pos
+      WHERE x.votes = 0 AND g.formal > 0 AND 1.0 * gx.votes / g.formal * b.formal >= 5;
+    -- Soft signals, not failures: all can legitimately happen, especially mid-count.
+    CREATE VIEW district_quality AS
+      SELECT d.name AS district, d.updated,
+        (SELECT COUNT(*) FROM candidates c WHERE c.district_id = d.id) AS candidates,
+        SUM(NOT vc.is_total) AS venues,
+        SUM(NOT vc.is_total AND vc.total > 0) AS venues_reporting,
+        SUM(NOT vc.is_total AND vc.total > 0 AND vc.formal = 0) AS venues_all_informal,
+        MAX(CASE WHEN vc.is_total AND vc.section IS NULL THEN vc.total END) AS total_votes,
+        MAX(CASE WHEN vc.is_total AND vc.section IS NULL THEN 1.0 * vc.informal / NULLIF(vc.total, 0) END) AS informal_rate,
+        (SELECT COUNT(*) FROM candidates c
+          JOIN venue_counts g ON g.district_id = c.district_id AND g.is_total AND g.section IS NULL
+          JOIN votes x ON x.venue_id = g.venue_id AND x.pos = c.pos
+          WHERE c.district_id = d.id AND x.votes = 0) AS zero_vote_candidates,
+        (SELECT COUNT(*) FROM unexpected_zeros z WHERE z.district_id = d.id) AS unexpected_zeros
+      FROM districts d JOIN venue_counts vc ON vc.district_id = d.id
+      GROUP BY d.id;
+  `);
+  return db;
+}
+
+/** Replaces any previous load of the same district. */
+export function load(db: Database, p: Parsed, source: string) {
+  db.transaction(() => {
+    db.run("DELETE FROM districts WHERE name = ?", [p.district]);
+    const { id } = db.query("INSERT INTO districts (name, source, updated) VALUES (?, ?, ?) RETURNING id")
+      .get(p.district, source, p.updated) as { id: number };
+    const insCol = db.prepare("INSERT INTO columns (district_id, pos, name, affiliation, rpp, kind) VALUES (?, ?, ?, ?, ?, ?)");
+    p.columns.forEach((c, pos) => insCol.run(id, pos, c.name, c.affiliation, c.rpp ?? null, c.kind));
+    const insVenue = db.prepare("INSERT INTO venues (district_id, section, name, is_total) VALUES (?, ?, ?, ?) RETURNING id");
+    const insVote = db.prepare("INSERT INTO votes VALUES (?, ?, ?)");
+    for (const r of p.rows) {
+      const { id: venue } = insVenue.get(id, r.section, r.name, r.isTotal ? 1 : 0) as { id: number };
+      r.counts.forEach((n, pos) => insVote.run(venue, pos, n));
+    }
+  })();
+}
+
+export type Mismatch = { check: "section" | "row"; scope: string; pos: number | null; expected: number; actual: number | null };
+
+/** Cross-checks the page's own totals: venues vs section totals, section totals vs grand total, each row vs its total column. */
+export function check(db: Database, district: string): Mismatch[] {
+  return db.query(`
+    WITH d AS (SELECT id FROM districts WHERE name = ?1),
+    v AS (SELECT venues.*, pos, votes FROM venues JOIN votes ON venue_id = venues.id WHERE district_id = (SELECT id FROM d)),
+    sums AS (
+      SELECT section, pos, SUM(votes) AS n FROM v WHERE NOT is_total GROUP BY 1, 2
+      UNION ALL SELECT '(all)', pos, SUM(votes) FROM v WHERE is_total AND section IS NOT NULL GROUP BY 2
+    ),
+    totals AS (SELECT COALESCE(section, '(all)') AS section, pos, votes AS n FROM v WHERE is_total)
+    SELECT 'section' AS "check", t.section AS scope, t.pos, t.n AS expected, s.n AS actual
+    FROM totals t LEFT JOIN sums s USING (section, pos) WHERE s.n IS NOT t.n
+    UNION ALL
+    SELECT 'row', v.name, NULL, MAX(CASE c.kind WHEN 'total' THEN votes END), SUM(CASE WHEN c.kind <> 'total' THEN votes END)
+    FROM v JOIN columns c ON c.district_id = v.district_id AND c.pos = v.pos GROUP BY v.id
+    HAVING MAX(CASE c.kind WHEN 'total' THEN votes END) IS NOT SUM(CASE WHEN c.kind <> 'total' THEN votes END)
+  `).all(district) as Mismatch[];
+}
+
+/** Registered parties printed under more than one ballot label, which would make `candidates.party` ambiguous. */
+export const ambiguousParties = (db: Database) =>
+  db.query(`SELECT rpp, group_concat(DISTINCT affiliation) AS labels FROM columns
+    WHERE rpp IS NOT NULL AND affiliation IS NOT NULL GROUP BY rpp HAVING COUNT(DISTINCT affiliation) > 1`).all() as { rpp: string; labels: string }[];

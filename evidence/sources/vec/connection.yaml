@@ -1,0 +1,4 @@
+name: vec
+type: sqlite
+options:
+  filename: ../../../results.sqlite

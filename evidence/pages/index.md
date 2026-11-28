@@ -1,0 +1,65 @@
+---
+title: First preferences by voting centre
+full_width: true
+---
+
+Provisional Legislative Assembly counts from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Search the table to find a candidate.
+
+```sql districts
+select distinct district from vec.results order by 1
+```
+
+```sql parties
+select distinct party from vec.results order by 1
+```
+
+```sql sections
+select distinct section from vec.results order by 1
+```
+
+<!-- Single-select with an "All" option: multi-selects that select everything prerender a copy of the result for every intermediate selection, blowing the build up to around 1 GB. -->
+<Dropdown name=district data={districts} value=district title="District" defaultValue="%">
+    <DropdownOption value="%" valueLabel="All districts"/>
+</Dropdown>
+<Dropdown name=party data={parties} value=party title="Party" defaultValue="%">
+    <DropdownOption value="%" valueLabel="All parties"/>
+</Dropdown>
+<Dropdown name=section data={sections} value=section title="Vote type" defaultValue="%">
+    <DropdownOption value="%" valueLabel="All vote types"/>
+</Dropdown>
+<Slider name=min_formal title="Minimum formal votes" min=0 max=2000 step=50 defaultValue=0 />
+
+```sql shares
+select
+    candidate,
+    party,
+    district,
+    venue,
+    section,
+    votes,
+    formal,
+    votes / formal as share,
+    -- Party-coloured cell, darker with higher share. Hidden zero-padded prefix makes the column sort numerically as text.
+    '<div style="text-align:right;padding:0 .4em;border-radius:3px;background:color-mix(in srgb, ' || colour || ' '
+        || round(15 + 85 * least(votes / formal / 0.6, 1)) || '%, transparent)'
+        || case when votes / formal >= 0.3 then ';color:' || ink else '' end || '">'
+        || '<span hidden>' || lpad(round(1000 * votes / formal)::int::varchar, 4, '0') || '</span>'
+        || printf('%.1f%%', 100 * votes / formal) || '</div>' as share_cell
+from vec.results
+where district like '${inputs.district.value}'
+    and party like '${inputs.party.value}'
+    and section like '${inputs.section.value}'
+    and formal > 0
+    and formal >= ${inputs.min_formal}
+order by share desc
+```
+
+<DataTable data={shares} search=true rows=50>
+    <Column id=candidate />
+    <Column id=party />
+    <Column id=district />
+    <Column id=venue title="Voting centre" />
+    <Column id=votes fmt=num0 />
+    <Column id=formal title="Formal votes" fmt=num0 />
+    <Column id=share_cell title="Share" contentType=html align=right />
+</DataTable>

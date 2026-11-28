@@ -1,0 +1,309 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import nominations from "./seeds/candidates.json";
+import { check, districtUrl, ambiguousParties, fetchText, inkFor, parseIndex, repair, load, open, parse, type Parsed } from "./vec";
+
+// Frozen copy of the Richmond page as saved on 2026-11-29; the live page keeps changing.
+const fixture = await Bun.file(`${import.meta.dir}/fixtures/richmond.htm`).text();
+
+const page = (head: string[], body: string[][]) => `
+  <h1>Testville District results by voting centre</h1><p>Last updated: Monday, 2 March 2026 17:04:00</p>
+  <table><thead><tr><th><a></a></th>${head.map((h) => `<th><a>${h}</a></th>`).join("")}</tr></thead>
+  <tbody>${body.map(([name, ...v]) => `<tr><td>${name}</td>${v.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+const venue = (p: Parsed, name: string) => p.rows.find((r) => r.name === name)!;
+
+describe("parse (Richmond fixture)", () => {
+  let p: Parsed;
+  beforeAll(async () => { p = await parse(fixture); });
+
+  test("district metadata", () => {
+    expect(p.district).toBe("Richmond");
+    expect(p.updated).toBe("2026-11-29T04:00:57");
+  });
+
+  test("columns as published, including the split Pead-Philipson name", () => {
+    expect(p.columns.map((c) => c.kind)).toEqual([...Array(9).fill("candidate"), "informal", "total"]);
+    expect(p.columns[3]).toEqual({ name: "MCKENZIE, Sarah", affiliation: "Australian Labor Party", kind: "candidate" });
+    expect(p.columns[4].affiliation).toBeNull();
+    expect(p.columns[6]).toEqual({ name: "PEAD", affiliation: "PHILIPSON, Jack", kind: "candidate" });
+  });
+
+  test("rows carry sections and counts; headings and percentages are dropped", () => {
+    expect(venue(p, "Abbotsford")).toEqual({
+      section: "Ordinary votes", name: "Abbotsford", isTotal: false, counts: [34, 81, 119, 128, 4, 4, 12, 313, 12, 46, 753],
+    });
+    expect(venue(p, "Total first preference votes")).toMatchObject({ section: null, isTotal: true });
+    expect(venue(p, "Early votes total")).toMatchObject({ section: "Early voting centres", isTotal: true });
+    expect(venue(p, "Postal votes")).toMatchObject({ section: "Declaration votes", isTotal: false });
+    expect(p.rows.map((r) => r.name)).not.toContain("Ordinary votes");
+    expect(p.rows.some((r) => r.name.startsWith("Percentage"))).toBe(false);
+    expect(p.rows).toHaveLength(30);
+  });
+});
+
+describe("parse errors", () => {
+  test("rejects a page that isn't a district-by-voting-centre page", () =>
+    expect(parse("<h1>Something else</h1>")).rejects.toThrow("not a district-by-voting-centre page"));
+
+  test("rejects a row with the wrong number of cells", () =>
+    expect(parse(page(["A, B", "Informal votes", "Total votes polled"], [["X", "1", "2"]]))).rejects.toThrow("2 cells, expected 3"));
+
+  test("rejects a non-numeric count", () =>
+    expect(parse(page(["A, B", "Informal votes", "Total votes polled"], [["X", "1", "n/a", "3"]]))).rejects.toThrow("not a count"));
+
+  test("heading capitalisation varies between district pages", async () => {
+    const html = page(["A, B", "Informal votes", "Total votes polled"], [["X", "1", "0", "1"]]);
+    for (const h1 of ["Bass District Results by voting centre", "Benambra district results by voting centre"])
+      expect((await parse(html.replace("Testville District results by voting centre", h1))).district).toBe(h1.split(" ")[0]);
+  });
+
+  test("decodes HTML entities", async () => {
+    const p = await parse(page(["O&#39;BRIEN, Danny", "GILBERT, Genevi&#232;ve", "A &amp; B", "Informal votes", "Total votes polled"], []));
+    expect(p.columns.slice(0, 3).map((c) => c.name)).toEqual(["O'BRIEN, Danny", "GILBERT, Geneviève", "A & B"]);
+  });
+
+  test("parses thousands separators", async () => {
+    const p = await parse(page(["A, B", "Informal votes", "Total votes polled"], [["X", "1,234", "0", "1,234"]]));
+    expect(p.district).toBe("Testville");
+    expect(p.updated).toBe("2026-03-02T17:04:00");
+    expect(p.rows[0].counts).toEqual([1234, 0, 1234]);
+  });
+});
+
+describe("load + check", () => {
+  test("fixture loads and its totals reconcile", async () => {
+    const db = open();
+    load(db, await parse(fixture), "fixture");
+    expect(check(db, "Richmond")).toEqual([]);
+    expect(db.query("SELECT COUNT(*) AS n FROM votes").get()).toEqual({ n: 30 * 11 });
+  });
+
+  test("a tampered booth count is caught at row and section level", async () => {
+    const p = await parse(fixture);
+    venue(p, "Abbotsford").counts[0] += 1;
+    const db = open();
+    load(db, p, "fixture");
+    const bad = check(db, "Richmond");
+    expect(bad).toContainEqual({ check: "row", scope: "Abbotsford", pos: null, expected: 753, actual: 754 });
+    expect(bad).toContainEqual({ check: "section", scope: "Ordinary votes", pos: 0, expected: 510, actual: 511 });
+    expect(bad).toHaveLength(2);
+  });
+
+  test("a tampered section total is caught against the grand total", async () => {
+    const p = await parse(fixture);
+    venue(p, "Declaration votes total").counts[1] -= 1;
+    const db = open();
+    load(db, p, "fixture");
+    expect(check(db, "Richmond").map((m) => [m.check, m.scope, m.pos])).toEqual(
+      expect.arrayContaining([["section", "Declaration votes", 1], ["section", "(all)", 1], ["row", "Declaration votes total", null]]));
+  });
+
+  test("reloading a district replaces it; other districts are untouched", async () => {
+    const richmond = await parse(fixture);
+    const other: Parsed = { ...richmond, district: "Elsewhere" };
+    const db = open();
+    load(db, richmond, "a");
+    load(db, other, "b");
+    load(db, { ...richmond, rows: richmond.rows.slice(0, 1) }, "c");
+    const counts = db.query(`
+      SELECT d.name, d.source, COUNT(DISTINCT v.id) AS venues, COUNT(*) AS votes, (SELECT COUNT(*) FROM columns WHERE district_id = d.id) AS cols
+      FROM districts d JOIN venues v ON v.district_id = d.id JOIN votes ON venue_id = v.id GROUP BY d.id ORDER BY d.name`).all();
+    expect(counts).toEqual([
+      { name: "Elsewhere", source: "b", venues: 30, votes: 330, cols: 11 },
+      { name: "Richmond", source: "c", venues: 1, votes: 11, cols: 11 },
+    ]);
+    expect(check(db, "Elsewhere")).toEqual([]);
+    // No orphans left behind by the replaced load.
+    expect(db.query("SELECT (SELECT COUNT(*) FROM venues) AS venues, (SELECT COUNT(*) FROM votes) AS votes, (SELECT COUNT(*) FROM columns) AS cols").get())
+      .toEqual({ venues: 31, votes: 341, cols: 22 });
+  });
+});
+
+test("districtUrl hyphenates multi-word names", () => {
+  expect(districtUrl("Box Hill")).toBe(
+    "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Box-Hill-District-results/Box-Hill-District-results-by-voting-centre");
+});
+
+test("parseIndex reads every district and the site-wide update time (frozen 2026-11-29)", async () => {
+  const { districts: names, updated } = await parseIndex(await Bun.file(`${import.meta.dir}/fixtures/district-index.htm`).text());
+  expect(updated).toBe("2026-11-29T09:05:15");
+  expect(names).toHaveLength(88);
+  expect(names).toContain("Richmond");
+  expect(names).toContain("Box Hill");
+  expect(names).toContain("South-West Coast");
+  expect(names).toEqual([...new Set(names)].sort());
+});
+
+describe("fetchText retries", () => {
+  // Each path replays its scripted responses in order, then repeats the last.
+  const script: Record<string, Array<[number, Record<string, string>?]>> = {
+    "/flaky": [[503], [429], [200]],
+    "/slow-down": [[429, { "retry-after": "1" }], [200]],
+    "/missing": [[404], [200]],
+    "/down": [[500]],
+  };
+  const hits: Record<string, number> = {};
+  let server: ReturnType<typeof Bun.serve>;
+  beforeAll(() => {
+    server = Bun.serve({
+      port: 0,
+      fetch(req) {
+        const path = new URL(req.url).pathname;
+        const n = (hits[path] = (hits[path] ?? 0) + 1);
+        const steps = script[path];
+        const [status, headers] = steps[Math.min(n, steps.length) - 1];
+        return new Response(status === 200 ? "ok" : "no", { status, headers });
+      },
+    });
+  });
+  afterAll(() => server.stop(true));
+  const opts = { attempts: 3, baseDelayMs: 1 };
+
+  test("retries 5xx and 429 until success", async () => {
+    expect(await fetchText(`${server.url}flaky`, opts)).toBe("ok");
+    expect(hits["/flaky"]).toBe(3);
+  });
+
+  test("waits as long as Retry-After asks", async () => {
+    const started = performance.now();
+    expect(await fetchText(`${server.url}slow-down`, opts)).toBe("ok");
+    expect(performance.now() - started).toBeGreaterThanOrEqual(950);
+  });
+
+  test("does not retry other 4xx", async () => {
+    await expect(fetchText(`${server.url}missing`, opts)).rejects.toThrow("HTTP 404");
+    expect(hits["/missing"]).toBe(1);
+  });
+
+  test("gives up after the attempt limit", async () => {
+    await expect(fetchText(`${server.url}down`, opts)).rejects.toThrow("HTTP 500");
+    expect(hits["/down"]).toBe(3);
+  });
+
+  test("retries network errors", async () => {
+    const dead = Bun.serve({ port: 0, fetch: () => new Response() });
+    const url = `${dead.url}x`;
+    dead.stop(true);
+    const started = performance.now();
+    await expect(fetchText(url, { attempts: 5, baseDelayMs: 20 })).rejects.toThrow();
+    // Doubling backoff with ±50% jitter waits at least 10+20+40+80ms; a flat 20ms backoff waits at most 4×30ms.
+    expect(performance.now() - started).toBeGreaterThanOrEqual(150);
+  });
+});
+
+describe("repair", () => {
+  const cand = (name: string, affiliation: string | null) => ({ name, affiliation, kind: "candidate" as const });
+  const parsed = (columns: ReturnType<typeof cand>[]): Parsed =>
+    ({ district: "Testville", updated: null, rows: [], columns: [...columns, { name: "Informal votes", affiliation: null, kind: "informal" }] });
+  const noms = { Testville: { "SMITH, Jo": "Some Party", "MATTHEWS-WARD, Kathleen": "Labor Inc", "McGRATH, Sue-Ellen": null } };
+
+  test("rejoins names split at a hyphen in either the surname or given name, and attaches registered parties", () => {
+    const r = repair(parsed([cand("SMITH, Jo", "Some"), cand("MATTHEWS", "WARD, Kathleen"), cand("McGRATH, Sue", "Ellen")]), noms);
+    expect(r.columns.map(({ name, affiliation, rpp }) => [name, affiliation, rpp])).toEqual([
+      ["SMITH, Jo", "Some", "Some Party"],
+      ["MATTHEWS-WARD, Kathleen", null, "Labor Inc"],
+      ["McGRATH, Sue-Ellen", null, null],
+      ["Informal votes", null, undefined],
+    ]);
+  });
+
+  test("rejects a candidate that matches no nomination", () => {
+    expect(() => repair(parsed([cand("SMITH, Jo", null), cand("MATTHEWS-WARD, Kathleen", null), cand("NOBODY, Al", null)]), noms))
+      .toThrow('"NOBODY, Al" / null matches no nominated candidate');
+  });
+
+  test("rejects a nomination missing from the page", () => {
+    expect(() => repair(parsed([cand("SMITH, Jo", null), cand("MATTHEWS-WARD, Kathleen", null)]), noms)).toThrow("nominated but not on the page: McGRATH, Sue-Ellen");
+  });
+
+  test("rejects a candidate appearing twice", () => {
+    expect(() => repair(parsed([cand("SMITH, Jo", null), cand("SMITH, Jo", null), cand("McGRATH, Sue-Ellen", null)]), noms)).toThrow("SMITH, Jo appears twice");
+  });
+
+  test("rejects a district with no nominations", () => {
+    expect(() => repair(parsed([]), {})).toThrow("Testville: no nominations");
+  });
+
+  test("Richmond fixture: Pead-Philipson repaired; party label derived via the candidates view", async () => {
+    const r = repair(await parse(fixture), nominations);
+    expect(r.columns[6]).toMatchObject({ name: "PEAD-PHILIPSON, Jack", affiliation: null, rpp: "Australian Democrats" });
+    const db = open();
+    load(db, r, "fixture");
+    // A second district carrying the party's ballot label supplies it.
+    load(db, { ...r, district: "Elsewhere", columns: r.columns.map((c, i) => (i === 6 ? { ...c, affiliation: "Democrats" } : c)) }, "x");
+    const party = (name: string) => (db.query("SELECT party FROM candidates JOIN districts d ON d.id = district_id WHERE d.name = 'Richmond' AND candidates.name = ?").get(name) as { party: string | null }).party;
+    expect(party("PEAD-PHILIPSON, Jack")).toBe("Democrats");
+    expect(party("de VIETRI, Gabrielle")).toBe("The Greens");
+    expect(party("MEYER, David")).toBeNull();
+    expect(ambiguousParties(db)).toEqual([]);
+  });
+
+  test("ambiguousParties flags a registered party printed under two labels", async () => {
+    const r = repair(await parse(fixture), nominations);
+    const db = open();
+    load(db, r, "fixture");
+    load(db, { ...r, district: "Elsewhere", columns: r.columns.map((c) => (c.rpp === "Australian Greens Victoria" ? { ...c, affiliation: "Greens" } : c)) }, "x");
+    expect(ambiguousParties(db)).toEqual([{ rpp: "Australian Greens Victoria", labels: expect.stringMatching(/^(Greens,The Greens|The Greens,Greens)$/) }]);
+  });
+});
+
+describe("quality views", () => {
+  const quality = (db: ReturnType<typeof open>) => db.query("SELECT * FROM district_quality").get() as Record<string, number>;
+
+  test("Richmond fixture metrics", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    expect(quality(db)).toMatchObject({
+      district: "Richmond", candidates: 9, venues: 26, venues_reporting: 19, venues_all_informal: 0,
+      total_votes: 26830, zero_vote_candidates: 0, unexpected_zeros: 1, // Maynard: 0 at Clifton Hill, ~5.1 expected
+    });
+    expect(quality(db).informal_rate).toBeCloseTo(1185 / 26830, 6);
+  });
+
+  test("flags a candidate on zero at a booth where their share predicts 5+ votes, and zero-vote candidates", async () => {
+    const p = repair(await parse(fixture), nominations);
+    const greens = p.columns.findIndex((c) => c.name === "de VIETRI, Gabrielle");
+    const meyer = p.columns.findIndex((c) => c.name === "MEYER, David");
+    // Move de Vietri's 313 Abbotsford votes to Rindfleish, in the booth and its subtotals, so the page totals still reconcile.
+    for (const r of p.rows.filter((r) => ["Abbotsford", "Ordinary votes total", "Total first preference votes"].includes(r.name))) {
+      r.counts[greens] -= 313; r.counts[0] += 313;
+    }
+    for (const r of p.rows) { r.counts[0] += r.counts[meyer]; r.counts[meyer] = 0; } // Meyer: 0 everywhere
+    const db = open();
+    load(db, p, "fixture");
+    expect(check(db, "Richmond")).toEqual([]);
+    expect(quality(db)).toMatchObject({ zero_vote_candidates: 1, unexpected_zeros: 2 });
+    expect(db.query("SELECT candidate, venue FROM unexpected_zeros ORDER BY 1").all()).toEqual([
+      { candidate: "MAYNARD, Christine", venue: "Clifton Hill" },
+      { candidate: "de VIETRI, Gabrielle", venue: "Abbotsford" },
+    ]);
+  });
+
+  test("counts venues reporting only informal votes", async () => {
+    const p = repair(await parse(fixture), nominations);
+    const informal = p.columns.findIndex((c) => c.kind === "informal");
+    const v = venue(p, "Carlton Central");
+    v.counts = v.counts.map((n, i) => (i === informal ? v.counts.at(-1)! : p.columns[i].kind === "total" ? n : 0));
+    const db = open();
+    load(db, p, "fixture");
+    expect(quality(db).venues_all_informal).toBe(1);
+  });
+});
+
+describe("party colours", () => {
+  test("text colour contrasts with the fill", () => {
+    expect(inkFor("#1c4f9c")).toBe("#ffffff"); // Liberal blue
+    expect(inkFor("#000000")).toBe("#ffffff");
+    expect(inkFor("#ffcd00")).toBe("#1a1a1a"); // Democrats yellow
+    expect(inkFor("#f36c21")).toBe("#1a1a1a"); // One Nation orange
+  });
+
+  test("candidates carry their registered party's colour; independents are grey", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    const colour = (name: string) => db.query("SELECT colour, ink FROM candidates WHERE name = ?").get(name);
+    expect(colour("de VIETRI, Gabrielle")).toEqual({ colour: "#10c25b", ink: "#1a1a1a" });
+    expect(colour("APONSO, Charles")).toEqual({ colour: "#1c4f9c", ink: "#ffffff" });
+    expect(colour("MEYER, David")).toEqual({ colour: "#9e9e9e", ink: "#1a1a1a" });
+  });
+});
