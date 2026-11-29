@@ -270,6 +270,27 @@ describe("repair", () => {
     expect(ambiguousParties(db)).toEqual([]);
   });
 
+  test("results source joins 2022 votes by registered party at the matched centre", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    const sql = await Bun.file(`${import.meta.dir}/evidence/sources/vec/results.sql`).text();
+    const row = (venue: string, party: string) =>
+      db.query(`SELECT prior_venue, prior_formal, prior_votes FROM (${sql}) WHERE venue = ? AND party = ?`).get(venue, party);
+    // 2026 Richmond East is in 2022 Richmond's building; 2026 Richmond moved.
+    expect(row("Richmond East", "The Greens")).toEqual({ prior_venue: "Richmond", prior_formal: 1371, prior_votes: 448 });
+    expect(row("Richmond", "The Greens")).toEqual({ prior_venue: null, prior_formal: null, prior_votes: null });
+    expect(row("Absent votes", "Liberal")).toEqual({ prior_venue: "Absent", prior_formal: 2555, prior_votes: 472 });
+    // One Nation didn't stand in Richmond in 2022.
+    expect(row("Richmond East", "One Nation Victoria")).toEqual({ prior_venue: "Richmond", prior_formal: 1371, prior_votes: null });
+    // Independents join by name; one candidate per centre either way.
+    db.run("INSERT INTO prior_votes VALUES ('Richmond', 'Richmond East', NULL, 'MAYNARD, Christine', 7)");
+    const candidate = (name: string) =>
+      db.query(`SELECT prior_votes FROM (${sql}) WHERE venue = 'Richmond East' AND candidate = ?`).get(name);
+    expect(candidate("MAYNARD, Christine")).toEqual({ prior_votes: 7 });
+    expect(candidate("MEYER, David")).toEqual({ prior_votes: null });
+    expect(db.query(`SELECT count(*) = count(DISTINCT venue || candidate) AS ok FROM (${sql})`).get()).toEqual({ ok: 1 });
+  });
+
   test("ambiguousParties flags a registered party printed under two labels", async () => {
     const r = repair(await parse(fixture), nominations);
     const db = open();

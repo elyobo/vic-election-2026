@@ -1,5 +1,6 @@
 import { Database } from "bun:sqlite";
 import partyColours from "./seeds/party_colours.json";
+import results2022 from "./seeds/results_2022.json";
 
 const BASE = "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -171,6 +172,17 @@ export function open(path = ":memory:") {
   db.run("CREATE TABLE party_colours (rpp TEXT PRIMARY KEY, colour TEXT NOT NULL, ink TEXT NOT NULL)");
   const insColour = db.prepare("INSERT INTO party_colours VALUES (?, ?, ?)");
   for (const [rpp, colour] of Object.entries(partyColours)) if (colour) insColour.run(rpp, colour, inkFor(colour));
+  // 2022 results for the centres that match one (seeds/results_2022.json): formal votes per centre, and votes per
+  // registered party (rpp) or independent (candidate, by 2026 ballot name).
+  db.run(`DROP TABLE IF EXISTS prior_venues; DROP TABLE IF EXISTS prior_votes;
+    CREATE TABLE prior_venues (district TEXT, venue TEXT, prior_venue TEXT, formal INTEGER, PRIMARY KEY (district, venue), UNIQUE (district, prior_venue));
+    CREATE TABLE prior_votes (district TEXT, venue TEXT, rpp TEXT, candidate TEXT, votes INTEGER)`);
+  const insPriorVenue = db.prepare("INSERT INTO prior_venues VALUES (?, ?, ?, ?)");
+  const insPriorVotes = db.prepare("INSERT INTO prior_votes VALUES (?, ?, ?, ?, ?)");
+  db.transaction(() => {
+    for (const r of results2022.venues) insPriorVenue.run(...(r as [string, string, string, number]));
+    for (const r of results2022.votes) insPriorVotes.run(...(r as [string, string, string | null, string | null, number]));
+  })();
   // Views are derived, so recreate them to pick up definition changes.
   db.run(`
     DROP VIEW IF EXISTS district_quality; DROP VIEW IF EXISTS unexpected_zeros; DROP VIEW IF EXISTS venue_counts; DROP VIEW IF EXISTS candidates;

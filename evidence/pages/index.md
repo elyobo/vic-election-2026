@@ -6,7 +6,7 @@ full_width: true
 {@partial "freshness.md"}
 
 
-Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Pick a candidate, or search the table.
+Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Swing is the change in share, in percentage points, from the 2022 election at the same place: election-day centres in the same building as a 2022 one, else with the same name (within 1 km), else the nearest within 300 m, with each 2022 centre matched at most once, and declaration votes by type; parties by registered name, independents by name. Pick a candidate, or search the table.
 
 <!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes (O'BRIEN, "I'm Voting to Avoid the Fine"). -->
 
@@ -54,6 +54,10 @@ select
     votes,
     formal,
     votes / formal as share,
+    -- A 2022 count under the minimum would give wild swings, so it's dropped like a 2026 one.
+    case when prior_formal >= ${inputs.min_formal} then prior_votes / prior_formal end as prior_share,
+    case when prior_formal >= ${inputs.min_formal} then 100 * (votes / formal - prior_votes / prior_formal) end as swing,
+    prior_venue,
     -- Party-coloured cell, darker with higher share. The table sorts on the cell's text, so it starts with a hidden zero-padded share.
     '<span hidden>' || lpad(round(1000 * votes / formal)::int::varchar, 4, '0') || '</span>'
         || '<div style="text-align:right;padding:0 .4em;border-radius:3px;background:color-mix(in srgb, ' || colour || ' '
@@ -78,4 +82,7 @@ order by share desc
     <Column id=votes fmt=num0 />
     <Column id=formal title="Formal votes" fmt=num0 />
     <Column id=share_cell title="Share" contentType=html align=right />
+    <Column id=prior_share title="2022" fmt=pct1 />
+    <Column id=swing title="Swing" fmt='+0.0;-0.0;0.0' />
+    <Column id=prior_venue title="2022 centre" />
 </DataTable>

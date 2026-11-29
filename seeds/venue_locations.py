@@ -1,10 +1,12 @@
 # Geocodes VEC voting centres: {voting location name: {venue, address, lat, lng, precision}}.
-# precision, in the order tried: "manual" (MANUAL, for venues that matter and nothing below finds exactly), "address"
-# (G-NAF address point), "corner" (midpoint of the closest addresses on the two streets), "osm" (OpenStreetMap's
-# Nominatim, by venue name then address, ODbL), "street" (G-NAF street point), or "locality" (G-NAF locality point).
-# Inputs: the VEC "voting locations" spreadsheet (election downloads page) and the directory holding the
-# VIC_*_psv.psv files from the G-NAF release (data.gov.au, "Standard" folder).
-# Usage: uvx --with openpyxl --with duckdb python -I seeds/venue_locations.py <venues.xlsx> <gnaf dir> > seeds/venue_locations.json
+# precision, in the order tried: "manual" (MANUAL, for venues that matter and nothing below found exactly), "address"
+# (G-NAF address point), "corner" (midpoint of the closest addresses on the two streets), "vec2022" (the VEC's 2022
+# point for the same venue name in the same suburb), "osm" (OpenStreetMap's Nominatim, by venue name then address,
+# ODbL), "street" (G-NAF street point), or "locality" (G-NAF locality point).
+# Inputs: the VEC "voting locations" spreadsheet (election downloads page), the directory holding the
+# VIC_*_psv.psv files from the G-NAF release (data.gov.au, "Standard" folder), and the VEC's 2022 "Voting centre
+# locations" spreadsheet (download-boundary-maps page).
+# Usage: uvx --with openpyxl --with duckdb python -I seeds/venue_locations.py <venues.xlsx> <gnaf dir> <2022 locations.xlsx> > seeds/venue_locations.json
 import json, math, re, sys, time, urllib.parse, urllib.request
 import duckdb, openpyxl
 
@@ -49,6 +51,19 @@ for sheet in ("VCs", "EVCs"):
         if r[1]:
             name = re.sub(r"\s*\([A-Z]*VC\)$", "", r[1]).strip()
             venues[name] = {"venue": r[2], "line1": r[4], "line2": r[5], "suburb": (r[6] or "").strip().upper(), "postcode": str(r[7] or "")}
+
+def venue_key(venue: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", re.sub(r"\(EVC\)", "", venue or "", flags=re.I).upper())
+
+
+# (venue, suburb) → points; only pairs with one point are used.
+points_2022: dict[tuple, set] = {}
+rows = openpyxl.load_workbook(sys.argv[3], read_only=True)["VC Locations"].iter_rows(values_only=True)
+header = next(rows)
+for r in (dict(zip(header, r)) for r in rows):
+    if r["Lat"] is not None:
+        for suburb in {(r["PhysicalSuburb"] or "").strip().upper(), (r["AdvertisedSuburb"] or "").strip().upper()}:
+            points_2022.setdefault((venue_key(r["VenueName"]), suburb), set()).add((round(r["Lat"], 6), round(r["Long"], 6)))
 
 wanted = set()
 for v in venues.values():
@@ -170,6 +185,8 @@ for name, v in sorted(venues.items()):
         if point:
             break
         street = street or street_point(sls[0])
+    if not point and len(old := points_2022.get((venue_key(v["venue"]), v["suburb"]), ())) == 1:
+        point, precision = next(iter(old)), "vec2022"
     if not point:
         # A long road's street point can be far from the venue, so OSM's venue goes first, if it's plausibly close.
         near = street or localities.get(v["suburb"])

@@ -93,9 +93,9 @@
  "Alexandra": {
   "venue": "Alexandra Secondary College",
   "address": "15 Hall Street, Alexandra, 3714",
-  "lat": -37.19418,
-  "lng": 145.702535,
-  "precision": "osm"
+  "lat": -37.195151,
+  "lng": 145.701179,
+  "precision": "vec2022"
  },
  "Alfredton": {
   "venue": "McCallum Community Centre",
@@ -226,9 +226,9 @@
  "Antwerp": {
   "venue": "Antwerp Public Hall",
   "address": "Antwerp-Woorak Road, Antwerp, 3414",
-  "lat": -36.292826,
-  "lng": 141.948932,
-  "precision": "street"
+  "lat": -36.295031,
+  "lng": 142.022155,
+  "precision": "vec2022"
  },
  "Apollo Bay": {
   "venue": "Apollo Bay Leisure Centre",
@@ -443,9 +443,9 @@
  "Avebury": {
   "venue": "Timbarra Community Hall",
   "address": "Timbarra Way, Berwick, 3806",
-  "lat": -38.025062,
-  "lng": 145.325709,
-  "precision": "osm"
+  "lat": -38.024633,
+  "lng": 145.326377,
+  "precision": "vec2022"
  },
  "Avenel": {
   "venue": "Avenel Primary School",
@@ -639,9 +639,9 @@
  "Balwyn North": {
   "venue": "Balwyn North Primary School",
   "address": "Buchanan Avenue, Balwyn North, 3104",
-  "lat": -37.79654,
-  "lng": 145.076481,
-  "precision": "osm"
+  "lat": -37.796568,
+  "lng": 145.077253,
+  "precision": "vec2022"
  },
  "Balwyn North West": {
   "venue": "Belle Vue Primary School",
@@ -1150,9 +1150,9 @@
  "Berwick South": {
   "venue": "Brentwood Park Primary School",
   "address": "Bemersyde Drive, Berwick, 3806",
-  "lat": -38.052481,
-  "lng": 145.346385,
-  "precision": "osm"
+  "lat": -38.053211,
+  "lng": 145.34782,
+  "precision": "vec2022"
  },
  "Bethanga": {
   "venue": "Bethanga Soldiers Memorial Hall",
@@ -1389,8 +1389,8 @@
   "venue": "Boolarra Memorial Hall",
   "address": "Christian Street, Boolarra, 3870",
   "lat": -38.378646,
-  "lng": 146.274669,
-  "precision": "osm"
+  "lng": 146.274877,
+  "precision": "vec2022"
  },
  "Boort": {
   "venue": "Boort Resource and Information Centre (BRIC)",
@@ -1521,9 +1521,9 @@
  "Branxholme": {
   "venue": "Branxholme Hall",
   "address": "McNichol Street, Branxholme, 3302",
-  "lat": -37.857345,
-  "lng": 141.796516,
-  "precision": "osm"
+  "lat": -37.857248,
+  "lng": 141.796315,
+  "precision": "vec2022"
  },
  "Briagolong": {
   "venue": "Briagolong Mechanics Institute",
@@ -1619,9 +1619,9 @@
  "Broadford": {
   "venue": "Broadford Secondary College",
   "address": "Snodgrass Street, Broadford, 3658",
-  "lat": -37.203929,
-  "lng": 145.039218,
-  "precision": "osm"
+  "lat": -37.205196,
+  "lng": 145.040097,
+  "precision": "vec2022"
  },
  "Broadford North": {
   "venue": "Broadford Shire Hall",
@@ -1836,9 +1836,9 @@
  "Bunbartha": {
   "venue": "Bunbartha Community Centre",
   "address": "Barmah-Shepparton Road, Bunbartha, 3634",
-  "lat": -36.247079,
-  "lng": 145.351544,
-  "precision": "street"
+  "lat": -36.219821,
+  "lng": 145.343623,
+  "precision": "vec2022"
  },
  "Bundalaguah": {
   "venue": "Bundalaguah Myrtlebank Hall",
@@ -2025,9 +2025,9 @@
  "Camelot": {
   "venue": "Camelot Rise Primary School",
   "address": "50 Galahad Crescent, Glen Waverley, 3150",
-  "lat": -37.865843,
-  "lng": 145.188174,
-  "precision": "osm"
+  "lat": -37.865168,
+  "lng": 145.187784,
+  "precision": "vec2022"
  },
  "Campbellfield": {
   "venue": "Campbellfield Heights Primary School",
@@ -2074,9 +2074,9 @@
  "Canterbury South": {
   "venue": "Camberwell High School",
   "address": "100A Prospect Hill Road, Canterbury, 3126",
-  "lat": -37.83073,
-  "lng": 145.072792,
-  "precision": "osm"
+  "lat": -37.830119,
+  "lng": 145.073332,
+  "precision": "vec2022"
  },
  "Cape Clear": {
   "venue": "Cape Clear Hall",
@@ -2207,9 +2207,9 @@
  "Carrum Downs": {
   "venue": "Carrum Downs Secondary College",
   "address": "263 McCormicks Road, Carrum Downs, 3201",
-  "lat": -38.093676,
-  "lng": 145.196688,
-  "precision": "osm"
+  "lat": -38.095425,
+  "lng": 145.197521,
+  "precision": "vec2022"
  },
  "Carrum Downs Central": {
   "venue": "St Joachim's Catholic Primary School",
@@ -2235,9 +2235,9 @@
  "Casey Fields": {
   "venue": "Casey Fields Primary School",
   "address": "Chapelton Road, Cranbourne East, 3977",
-  "lat": -38.1209,
-  "lng": 145.297846,
-  "precision": "osm"
+  "lat": -38.119967,
+  "lng": 145.297231,
+  "precision": "vec2022"
  },
  "Casterton": {
   "venue": "Casterton Town Hall",
@@ -2368,9 +2368,9 @@
  "Chatham South": {
   "venue": "Canterbury Primary School",
   "address": "Molesworth Street, Canterbury, 3126",
-  "lat": -37.831068,
-  "lng": 145.084206,
-  "precision": "osm"
+  "lat": -37.830924,
+  "lng": 145.082939,
+  "precision": "vec2022"
  },
  "Chelsea": {
   "venue": "Chelsea Activity Hub",
@@ -2438,9 +2438,9 @@
  "Chiltern": {
   "venue": "Chiltern Memorial Hall",
   "address": "86 Conness Street, Chiltern, 3683",
-  "lat": -36.15112,
-  "lng": 146.611013,
-  "precision": "street"
+  "lat": -36.151055,
+  "lng": 146.61208,
+  "precision": "vec2022"
  },
  "Chilwell": {
   "venue": "Chilwell Primary School",
@@ -2466,9 +2466,9 @@
  "Clareville": {
   "venue": "Wellington Secondary College",
   "address": "Singleton Drive, (access via Gate 4), Mulgrave, 3170",
-  "lat": -37.933176,
-  "lng": 145.169625,
-  "precision": "osm"
+  "lat": -37.933889,
+  "lng": 145.170677,
+  "precision": "vec2022"
  },
  "Clarinda": {
   "venue": "Clarinda Primary School",
@@ -2900,9 +2900,9 @@
  "Cranbourne": {
   "venue": "Cranbourne Primary School",
   "address": "39 Childers Street, Cranbourne, 3977",
-  "lat": -38.111943,
-  "lng": 145.288826,
-  "precision": "osm"
+  "lat": -38.112331,
+  "lng": 145.288335,
+  "precision": "vec2022"
  },
  "Cranbourne - EVC 1": {
   "venue": "St Mary's Jacobite Syrian Orthodox Church (EVC)",
@@ -2928,9 +2928,9 @@
  "Cranbourne North East": {
   "venue": "Cranbourne Carlisle Primary School",
   "address": "Silky Oak Drive, (access via Springhill Drive), Cranbourne, 3977",
-  "lat": -38.087007,
-  "lng": 145.289494,
-  "precision": "osm"
+  "lat": -38.086592,
+  "lng": 145.288438,
+  "precision": "vec2022"
  },
  "Cranbourne North West": {
   "venue": "St Mary's Jacobite Syrian Orthodox Church",
@@ -3075,9 +3075,9 @@
  "Cullulleraine": {
   "venue": "Millewa Community Complex",
   "address": "Lake Park Road, Cullulleraine, 3496",
-  "lat": -34.27561,
-  "lng": 141.602128,
-  "precision": "street"
+  "lat": -34.276065,
+  "lng": 141.603992,
+  "precision": "vec2022"
  },
  "Curtain": {
   "venue": "Fitzroy High School",
@@ -3201,9 +3201,9 @@
  "Davies Reserve": {
   "venue": "Wirringga Scout Hall",
   "address": "Davies Reserve, (access via Talbot Avenue), Oakleigh South, 3167",
-  "lat": -37.919502,
-  "lng": 145.104065,
-  "precision": "osm"
+  "lat": -37.921079,
+  "lng": 145.103814,
+  "precision": "vec2022"
  },
  "Daylesford": {
   "venue": "Daylesford Primary School",
@@ -3229,9 +3229,9 @@
  "Dederang": {
   "venue": "Dederang Multi-Purpose Building",
   "address": "4454 Kiewa Valley Highway, Dederang, 3691",
-  "lat": -36.480094,
-  "lng": 147.026883,
-  "precision": "street"
+  "lat": -36.475716,
+  "lng": 147.021666,
+  "precision": "vec2022"
  },
  "Deepdene": {
   "venue": "Our Lady of Good Counsel Primary School",
@@ -3369,9 +3369,9 @@
  "Dingee": {
   "venue": "Dingee Memorial Hall",
   "address": "26 Mack Street, Dingee, 3571",
-  "lat": -36.367987,
-  "lng": 144.23222,
-  "precision": "osm"
+  "lat": -36.367997,
+  "lng": 144.232027,
+  "precision": "vec2022"
  },
  "Dingley": {
   "venue": "Christ Church Dingley",
@@ -3390,9 +3390,9 @@
  "Dingwall": {
   "venue": "Dingwall Hall",
   "address": "Boort-Kerang Road, (between Bott Road and Zanella Road), Dingwall, 3579",
-  "lat": -35.807828,
-  "lng": 143.847926,
-  "precision": "street"
+  "lat": -35.809821,
+  "lng": 143.842512,
+  "precision": "vec2022"
  },
  "Dixons Creek": {
   "venue": "Dixons Creek Recreation Reserve Hall",
@@ -4118,9 +4118,9 @@
  "Ferntree Gully": {
   "venue": "Ferntree Gully Girl Guide Hall",
   "address": "158 Underwood Road, Ferntree Gully, 3156",
-  "lat": -37.880869,
-  "lng": 145.29551,
-  "precision": "osm"
+  "lat": -37.880933,
+  "lng": 145.295655,
+  "precision": "vec2022"
  },
  "Ferntree Gully Central": {
   "venue": "Ferntree Gully Community Arts Centre",
@@ -4314,9 +4314,9 @@
  "Frankston East": {
   "venue": "Frankston East Primary School",
   "address": "Ashleigh Avenue, (access via Frawley Street), Frankston, 3199",
-  "lat": -38.146672,
-  "lng": 145.146129,
-  "precision": "osm"
+  "lat": -38.14652,
+  "lng": 145.14674,
+  "precision": "vec2022"
  },
  "Frankston Heights": {
   "venue": "Frankston Heights Primary School",
@@ -4356,9 +4356,9 @@
  "Fyans Park": {
   "venue": "St Joseph's College - Edmund Rice Campus",
   "address": "Queens Road, (access via Gate 6), Newtown, 3220",
-  "lat": -38.151177,
-  "lng": 144.331584,
-  "precision": "street"
+  "lat": -38.151241,
+  "lng": 144.330958,
+  "precision": "vec2022"
  },
  "Gaffney": {
   "venue": "Pascoe Vale Primary School",
@@ -4559,9 +4559,9 @@
  "Gladysdale": {
   "venue": "Gladysdale Primary School",
   "address": "550 Little Yarra Road, Gladysdale, 3797",
-  "lat": -37.820568,
-  "lng": 145.650725,
-  "precision": "osm"
+  "lat": -37.820308,
+  "lng": 145.651143,
+  "precision": "vec2022"
  },
  "Glen Eagles": {
   "venue": "Gleneagles Secondary College",
@@ -4769,9 +4769,9 @@
  "Glenroy West": {
   "venue": "Glenroy West Primary School",
   "address": "Clovelly Avenue, Glenroy, 3046",
-  "lat": -37.705976,
-  "lng": 144.908685,
-  "precision": "osm"
+  "lat": -37.704897,
+  "lng": 144.908538,
+  "precision": "vec2022"
  },
  "Glenthompson": {
   "venue": "Glenthompson Memorial Hall",
@@ -4825,9 +4825,9 @@
  "Goornong": {
   "venue": "Goornong Soldiers Memorial Hall",
   "address": "32 Midland Highway, Goornong, 3557",
-  "lat": -36.615253,
-  "lng": 144.505512,
-  "precision": "osm"
+  "lat": -36.615149,
+  "lng": 144.505546,
+  "precision": "vec2022"
  },
  "Gordon": {
   "venue": "Gordon Public Hall",
@@ -4916,9 +4916,9 @@
  "Greenvale": {
   "venue": "Greenvale Primary School",
   "address": "5 Langton Way, Greenvale, 3059",
-  "lat": -37.64021,
-  "lng": 144.886842,
-  "precision": "osm"
+  "lat": -37.640987,
+  "lng": 144.886626,
+  "precision": "vec2022"
  },
  "Greenvale - EVC 1": {
   "venue": "Yellowbox Drive Voting Centre (EVC)",
@@ -5154,9 +5154,9 @@
  "Hartwell": {
   "venue": "Hartwell Primary School",
   "address": "Milverton Street, Camberwell, 3124",
-  "lat": -37.847681,
-  "lng": 145.083931,
-  "precision": "osm"
+  "lat": -37.848002,
+  "lng": 145.083937,
+  "precision": "vec2022"
  },
  "Hastings": {
   "venue": "Hastings Community Hall",
@@ -5315,9 +5315,9 @@
  "Hepburn Springs": {
   "venue": "Hepburn Primary School",
   "address": "156 Main Road, (access via Fourteenth Street), Hepburn Springs, 3461",
-  "lat": -37.310368,
-  "lng": 144.132299,
-  "precision": "osm"
+  "lat": -37.309522,
+  "lng": 144.132469,
+  "precision": "vec2022"
  },
  "Heyfield": {
   "venue": "Heyfield Memorial Hall",
@@ -5567,9 +5567,9 @@
  "Ironbark": {
   "venue": "Violet Street Primary School",
   "address": "91 Old Violet Street, Bendigo, 3550",
-  "lat": -36.757345,
-  "lng": 144.264766,
-  "precision": "osm"
+  "lat": -36.75753,
+  "lng": 144.265228,
+  "precision": "vec2022"
  },
  "Irrewillipe East": {
   "venue": "Irrewillipe Public Hall",
@@ -5798,9 +5798,9 @@
  "Katamatite": {
   "venue": "Katamatite Sports and Community Hub",
   "address": "Moore Street, Katamatite, 3649",
-  "lat": -36.07606,
-  "lng": 145.688342,
-  "precision": "street"
+  "lat": -36.076114,
+  "lng": 145.690128,
+  "precision": "vec2022"
  },
  "Katandra West": {
   "venue": "Katandra West Primary School",
@@ -5875,9 +5875,9 @@
  "Kerang North": {
   "venue": "Kerang Technical High School - Thornley Hall",
   "address": "48 Murray Street, Kerang, 3579",
-  "lat": -35.725543,
-  "lng": 143.914512,
-  "precision": "street"
+  "lat": -35.726178,
+  "lng": 143.914432,
+  "precision": "vec2022"
  },
  "Kerferd South": {
   "venue": "Middle Park Primary School",
@@ -5931,9 +5931,9 @@
  "Kew North": {
   "venue": "Kew East Primary School",
   "address": "35 Kitchener Street, Kew East, 3102",
-  "lat": -37.796121,
-  "lng": 145.049067,
-  "precision": "osm"
+  "lat": -37.796571,
+  "lng": 145.04952,
+  "precision": "vec2022"
  },
  "Kew South": {
   "venue": "Trinity Grammar School",
@@ -5966,9 +5966,9 @@
  "Kialla": {
   "venue": "Kialla Central Primary School",
   "address": "128 Central Road, Kialla, 3631",
-  "lat": -36.452484,
-  "lng": 145.430789,
-  "precision": "osm"
+  "lat": -36.4525,
+  "lng": 145.431681,
+  "precision": "vec2022"
  },
  "Kialla West": {
   "venue": "Kialla West Primary School",
@@ -6050,9 +6050,9 @@
  "Kings Park": {
   "venue": "Copperfield College - Kings Park Campus",
   "address": "Kambalda Circuit, (access via Gate 2), Kings Park, 3021",
-  "lat": -37.731905,
-  "lng": 144.771476,
-  "precision": "street"
+  "lat": -37.730906,
+  "lng": 144.771089,
+  "precision": "vec2022"
  },
  "Kings Park South": {
   "venue": "Movelle Primary School",
@@ -6092,9 +6092,9 @@
  "Kingsville South": {
   "venue": "Wembley Primary School",
   "address": "32 St Leonards Avenue, Yarraville, 3013",
-  "lat": -37.820805,
-  "lng": 144.87502,
-  "precision": "osm"
+  "lat": -37.82106,
+  "lng": 144.874505,
+  "precision": "vec2022"
  },
  "Knight Street": {
   "venue": "St Brendan's Primary School (Shepparton)",
@@ -6680,9 +6680,9 @@
  "Little River": {
   "venue": "Little River Primary School",
   "address": "Rothwell Street, Little River, 3211",
-  "lat": -37.964625,
-  "lng": 144.500511,
-  "precision": "osm"
+  "lat": -37.964508,
+  "lng": 144.501086,
+  "precision": "vec2022"
  },
  "Loch Sport": {
   "venue": "Loch Sport Community House",
@@ -6694,9 +6694,9 @@
  "Lockington": {
   "venue": "Lockington Community Centre",
   "address": "Shakespeare Crescent, (access via Barton Street), Lockington, 3563",
-  "lat": -36.269204,
-  "lng": 144.537155,
-  "precision": "osm"
+  "lat": -36.269074,
+  "lng": 144.536869,
+  "precision": "vec2022"
  },
  "Lockwood": {
   "venue": "Lockwood Primary School",
@@ -6715,9 +6715,9 @@
  "Longwarry": {
   "venue": "Longwarry Public Hall",
   "address": "14 Kennedy Street, Longwarry, 3816",
-  "lat": -38.113655,
-  "lng": 145.767803,
-  "precision": "osm"
+  "lat": -38.11388,
+  "lng": 145.767597,
+  "precision": "vec2022"
  },
  "Longwood": {
   "venue": "Longwood Community Centre",
@@ -6778,9 +6778,9 @@
  "Lucknow West": {
   "venue": "Lucknow Primary School",
   "address": "Balmoral Crescent, Eastwood, 3875",
-  "lat": -37.813162,
-  "lng": 147.631266,
-  "precision": "osm"
+  "lat": -37.813798,
+  "lng": 147.63037,
+  "precision": "vec2022"
  },
  "Ludstone": {
   "venue": "Hampton Scout Hall",
@@ -6876,9 +6876,9 @@
  "Macleod": {
   "venue": "Macleod College",
   "address": "Carwarp Street, (access via Gate 12 on May Street), Macleod, 3085",
-  "lat": -37.724622,
-  "lng": 145.071749,
-  "precision": "osm"
+  "lat": -37.725541,
+  "lng": 145.070933,
+  "precision": "vec2022"
  },
  "Maffra": {
   "venue": "Maffra Uniting Church Hall",
@@ -6925,9 +6925,9 @@
  "Maldon": {
   "venue": "Maldon Community Centre",
   "address": "6 Francis Street, Maldon, 3463",
-  "lat": -36.995682,
-  "lng": 144.068751,
-  "precision": "osm"
+  "lat": -36.995905,
+  "lng": 144.068884,
+  "precision": "vec2022"
  },
  "Mallacoota": {
   "venue": "Miva Miva Health Centre",
@@ -7002,9 +7002,9 @@
  "Manchester": {
   "venue": "Manchester Primary School",
   "address": "Monomeith Street , Mooroolbark, 3138",
-  "lat": -37.771641,
-  "lng": 145.309567,
-  "precision": "osm"
+  "lat": -37.771522,
+  "lng": 145.309908,
+  "precision": "vec2022"
  },
  "Mandama": {
   "venue": "Mandama Primary School",
@@ -7226,9 +7226,9 @@
  "Melton South": {
   "venue": "Melton South Primary School",
   "address": "38-46 Exford Street, (access via Morshead Street), Melton South, 3338",
-  "lat": -37.708466,
-  "lng": 144.574946,
-  "precision": "osm"
+  "lat": -37.709063,
+  "lng": 144.574925,
+  "precision": "vec2022"
  },
  "Melton West": {
   "venue": "Melton Secondary College",
@@ -7492,9 +7492,9 @@
  "Mildura South": {
   "venue": "Mildura South Primary School",
   "address": "593 Deakin Avenue, (access via Albert Street), Mildura South, 3501",
-  "lat": -34.212847,
-  "lng": 142.126211,
-  "precision": "osm"
+  "lat": -34.212829,
+  "lng": 142.127145,
+  "precision": "vec2022"
  },
  "Mildura West": {
   "venue": "Mildura West Primary School",
@@ -7744,9 +7744,9 @@
  "Moonee Ponds Central": {
   "venue": "Moonee Ponds Primary School",
   "address": "Bent Street, Moonee Ponds, 3039",
-  "lat": -37.763043,
-  "lng": 144.933708,
-  "precision": "osm"
+  "lat": -37.76255,
+  "lng": 144.932736,
+  "precision": "vec2022"
  },
  "Moonee Ponds West": {
   "venue": "Moonee Ponds West Primary School",
@@ -7905,9 +7905,9 @@
  "Mortlake": {
   "venue": "Mortlake Soldiers Memorial Hall",
   "address": "Shaw Street, Mortlake, 3272",
-  "lat": -38.079422,
-  "lng": 142.811246,
-  "precision": "street"
+  "lat": -38.079665,
+  "lng": 142.81023,
+  "precision": "vec2022"
  },
  "Morwell": {
   "venue": "Morwell Senior Citizens Centre",
@@ -8052,9 +8052,9 @@
  "Mount View": {
   "venue": "Mount View Primary School",
   "address": "Shepherd Road, Glen Waverley, 3150",
-  "lat": -37.884507,
-  "lng": 145.179255,
-  "precision": "osm"
+  "lat": -37.883486,
+  "lng": 145.179346,
+  "precision": "vec2022"
  },
  "Mount Wallace": {
   "venue": "Mount Wallace Reserve Hall",
@@ -8101,9 +8101,9 @@
  "Mt Beauty": {
   "venue": "Mount Beauty Community Centre",
   "address": "21 Kiewa Crescent, Mount Beauty, 3699",
-  "lat": -36.741933,
-  "lng": 147.172019,
-  "precision": "street"
+  "lat": -36.742911,
+  "lng": 147.170726,
+  "precision": "vec2022"
  },
  "Mt Eliza": {
   "venue": "1st Ranelagh Scout Hall",
@@ -8535,9 +8535,9 @@
  "Newport": {
   "venue": "Newport Lakes Primary School",
   "address": "Elizabeth Street, (access via Gate A), Newport, 3015",
-  "lat": -37.838401,
-  "lng": 144.87862,
-  "precision": "osm"
+  "lat": -37.837961,
+  "lng": 144.878393,
+  "precision": "vec2022"
  },
  "Newport East": {
   "venue": "Home Road Kindergarten",
@@ -8850,9 +8850,9 @@
  "Oakleigh - EVC 2": {
   "venue": "Wirringga Scout Hall (EVC)",
   "address": "Davies Reserve, (access via Talbot Avenue), Oakleigh South, 3167",
-  "lat": -37.919502,
-  "lng": 145.104065,
-  "precision": "osm"
+  "lat": -37.921079,
+  "lng": 145.103814,
+  "precision": "vec2022"
  },
  "Oakleigh Central": {
   "venue": "Emmanuel Anglican Church Hall",
@@ -8955,16 +8955,16 @@
  "Orford": {
   "venue": "Orford Memorial Hall",
   "address": "High Street , (in front of Orford Recreation Reserve), Orford, 3284",
-  "lat": -38.203699,
-  "lng": 142.098961,
-  "precision": "street"
+  "lat": -38.203722,
+  "lng": 142.09932,
+  "precision": "vec2022"
  },
  "Ormond": {
   "venue": "Kilvington Grammar School",
   "address": "Lillimur Road, (access via Gate 4), Ormond, 3204",
-  "lat": -37.899468,
-  "lng": 145.04132,
-  "precision": "osm"
+  "lat": -37.899446,
+  "lng": 145.04194,
+  "precision": "vec2022"
  },
  "Ormond West": {
   "venue": "Ormond Primary School",
@@ -9067,9 +9067,9 @@
  "Pakenham Springs": {
   "venue": "Pakenham Springs Primary School",
   "address": "Corner Henry Road and Heritage Boulevard, (access via Heritage Boulevard), Pakenham, 3810",
-  "lat": -38.085085,
-  "lng": 145.469463,
-  "precision": "osm"
+  "lat": -38.085786,
+  "lng": 145.47038,
+  "precision": "vec2022"
  },
  "Pakenham Upper": {
   "venue": "Pakenham Upper Public Hall",
@@ -9123,9 +9123,9 @@
  "Parkdale East": {
   "venue": "Parkdale Secondary College",
   "address": "Corner Warren Road and Clare Street, Mordialloc, 3195",
-  "lat": -37.990306,
-  "lng": 145.095615,
-  "precision": "osm"
+  "lat": -37.98992,
+  "lng": 145.093401,
+  "precision": "vec2022"
  },
  "Parkmore": {
   "venue": "Parkmore Primary School",
@@ -9193,9 +9193,9 @@
  "Patterson Lakes": {
   "venue": "Patterson Lakes Community Centre",
   "address": "54-70 Thompsons Road, (access via car park on western side of building), Patterson Lakes, 3197",
-  "lat": -38.068874,
-  "lng": 145.143465,
-  "precision": "osm"
+  "lat": -38.068946,
+  "lng": 145.143312,
+  "precision": "vec2022"
  },
  "Patterson Park": {
   "venue": "Patterson Park Hall",
@@ -9263,9 +9263,9 @@
  "Piries-Goughs Bay": {
   "venue": "Goughs Bay Boat Club",
   "address": "53 Bayside Boulevard, Goughs Bay, 3723",
-  "lat": -37.184605,
-  "lng": 146.067337,
-  "precision": "street"
+  "lat": -37.19051,
+  "lng": 146.06813,
+  "precision": "vec2022"
  },
  "Plenty": {
   "venue": "Greensborough Hockey Club",
@@ -9340,9 +9340,9 @@
  "Poowong": {
   "venue": "Poowong Consolidated School",
   "address": "5 Gardner Lane, Poowong, 3988",
-  "lat": -38.342392,
-  "lng": 145.768284,
-  "precision": "osm"
+  "lat": -38.343226,
+  "lng": 145.7679,
+  "precision": "vec2022"
  },
  "Porepunkah": {
   "venue": "Porepunkah Primary School",
@@ -9620,9 +9620,9 @@
  "Redesdale": {
   "venue": "Redesdale Public Hall",
   "address": "2631 Kyneton-Heathcote Road, Redesdale, 3444",
-  "lat": -37.009074,
-  "lng": 144.484257,
-  "precision": "locality"
+  "lat": -37.022919,
+  "lng": 144.53154,
+  "precision": "vec2022"
  },
  "Regent": {
   "venue": "Preston Primary School",
@@ -9872,9 +9872,9 @@
  "Robinvale": {
   "venue": "Robinvale Community Arts Centre",
   "address": "McLennan Drive, Robinvale, 3549",
-  "lat": -34.579248,
-  "lng": 142.772099,
-  "precision": "osm"
+  "lat": -34.57873,
+  "lng": 142.772103,
+  "precision": "vec2022"
  },
  "Rochester": {
   "venue": "Rochester Uniting Church",
@@ -9886,9 +9886,9 @@
  "Rockbank": {
   "venue": "Rockbank Primary School",
   "address": "97-105 Wescott Parade, Rockbank, 3355",
-  "lat": -37.733129,
-  "lng": 144.661807,
-  "precision": "osm"
+  "lat": -37.73172,
+  "lng": 144.661748,
+  "precision": "vec2022"
  },
  "Rokewood": {
   "venue": "Rokewood Primary School",
@@ -9907,9 +9907,9 @@
  "Rollins": {
   "venue": "Rollins Primary School",
   "address": "Ernest Street, Bell Post Hill, 3215",
-  "lat": -38.101032,
-  "lng": 144.327092,
-  "precision": "osm"
+  "lat": -38.100566,
+  "lng": 144.32684,
+  "precision": "vec2022"
  },
  "Romsey": {
   "venue": "Romsey Primary School",
@@ -10292,9 +10292,9 @@
  "Seymour": {
   "venue": "Anglican Parish Hall",
   "address": "4 Anzac Avenue, Seymour, 3660",
-  "lat": -37.030948,
-  "lng": 145.146946,
-  "precision": "street"
+  "lat": -37.026014,
+  "lng": 145.136545,
+  "precision": "vec2022"
  },
  "Seymour Central": {
   "venue": "Seymour Scout Hall",
@@ -10474,9 +10474,9 @@
  "South Melbourne": {
   "venue": "South Melbourne Community Centre",
   "address": "1 Ferrars Place, South Melbourne, 3205",
-  "lat": -37.836848,
-  "lng": 144.957824,
-  "precision": "osm"
+  "lat": -37.836841,
+  "lng": 144.957669,
+  "precision": "vec2022"
  },
  "South Melbourne Park": {
   "venue": "South Melbourne Park Primary School",
@@ -10565,9 +10565,9 @@
  "Speed": {
   "venue": "Speed Recreation Centre (Golf Club)",
   "address": "Golf Course Road, Speed, 3488",
-  "lat": -35.399657,
-  "lng": 142.439517,
-  "precision": "street"
+  "lat": -35.398529,
+  "lng": 142.43954,
+  "precision": "vec2022"
  },
  "Spotswood": {
   "venue": "Spotswood Primary School",
@@ -10712,9 +10712,9 @@
  "St Helens": {
   "venue": "Geelong West Oval - St Helens Pavilion",
   "address": "Weddell Road, North Geelong, 3215",
-  "lat": -38.127023,
-  "lng": 144.346124,
-  "precision": "street"
+  "lat": -38.129007,
+  "lng": 144.345273,
+  "precision": "vec2022"
  },
  "St James": {
   "venue": "St James Town Hall",
@@ -10894,9 +10894,9 @@
  "Strathtulloh": {
   "venue": "Strathtulloh Primary School",
   "address": "2 Wembley Avenue, Melton South, 3338",
-  "lat": -37.716268,
-  "lng": 144.589315,
-  "precision": "osm"
+  "lat": -37.716404,
+  "lng": 144.589586,
+  "precision": "vec2022"
  },
  "Streatham": {
   "venue": "Streatham Public Hall",
@@ -11279,9 +11279,9 @@
  "Tatyoon": {
   "venue": "Tatyoon Public Hall",
   "address": "Tatyoon Road, Tatyoon, 3378",
-  "lat": -37.523043,
-  "lng": 142.943619,
-  "precision": "osm"
+  "lat": -37.523179,
+  "lng": 142.943814,
+  "precision": "vec2022"
  },
  "Tawonga": {
   "venue": "Tawonga Primary School",
@@ -11328,9 +11328,9 @@
  "Teesdale": {
   "venue": "Teesdale Community Hall",
   "address": "1109 Shelford-Bannockburn Road, (access via Mercer Terrace), Teesdale, 3328",
-  "lat": -38.028267,
-  "lng": 144.047641,
-  "precision": "osm"
+  "lat": -38.02887,
+  "lng": 144.046677,
+  "precision": "vec2022"
  },
  "Templestowe": {
   "venue": "Manningham Templestowe Leisure Centre",
@@ -11384,9 +11384,9 @@
  "Terang": {
   "venue": "Terang Civic Hall",
   "address": "131 Princes Highway, Terang, 3264",
-  "lat": -38.241534,
-  "lng": 142.915611,
-  "precision": "osm"
+  "lat": -38.241182,
+  "lng": 142.915053,
+  "precision": "vec2022"
  },
  "The Basin": {
   "venue": "St Bernadette's Primary School (The Basin)",
@@ -11405,9 +11405,9 @@
  "The Grange": {
   "venue": "The Grange P-12 College - Deloraine Campus",
   "address": "30 Deloraine Drive, Hoppers Crossing, 3029",
-  "lat": -37.858175,
-  "lng": 144.67555,
-  "precision": "osm"
+  "lat": -37.857883,
+  "lng": 144.674275,
+  "precision": "vec2022"
  },
  "The Lakes": {
   "venue": "The Lakes South Morang College - Primary Campus",
@@ -11657,9 +11657,9 @@
  "Tooradin": {
   "venue": "Tooradin Primary School",
   "address": "74 Bayview Road, Tooradin, 3980",
-  "lat": -38.207954,
-  "lng": 145.379311,
-  "precision": "osm"
+  "lat": -38.207361,
+  "lng": 145.378371,
+  "precision": "vec2022"
  },
  "Toorak": {
   "venue": "St Catherine's School",
@@ -11727,9 +11727,9 @@
  "Trafalgar": {
   "venue": "Trafalgar Primary School",
   "address": "85 School Road, Trafalgar, 3824",
-  "lat": -38.214234,
-  "lng": 146.160624,
-  "precision": "osm"
+  "lat": -38.214785,
+  "lng": 146.15971,
+  "precision": "vec2022"
  },
  "Traralgon": {
   "venue": "Grey Street Primary School",
@@ -11853,9 +11853,9 @@
  "Tyers": {
   "venue": "Tyers Primary School",
   "address": "Main Road, (access via Mount Hope Road), Tyers, 3844",
-  "lat": -38.148557,
-  "lng": 146.476678,
-  "precision": "osm"
+  "lat": -38.149,
+  "lng": 146.47825,
+  "precision": "vec2022"
  },
  "Tylden": {
   "venue": "Tylden Primary School",
@@ -11881,9 +11881,9 @@
  "Ultima": {
   "venue": "Ultima Community Hall",
   "address": "13 Dillon Street, Ultima, 3544",
-  "lat": -35.473489,
-  "lng": 143.267916,
-  "precision": "street"
+  "lat": -35.470565,
+  "lng": 143.267763,
+  "precision": "vec2022"
  },
  "Undera": {
   "venue": "Undera Primary School",
@@ -11923,9 +11923,9 @@
  "Valencia Creek": {
   "venue": "Valencia Creek Soldiers Memorial Hall",
   "address": "86 Valencia Creek-Briagolong Road, Valencia Creek, 3860",
-  "lat": -37.823866,
-  "lng": 147.004189,
-  "precision": "street"
+  "lat": -37.825486,
+  "lng": 146.989789,
+  "precision": "vec2022"
  },
  "Vermont North": {
   "venue": "1st Vermont Scout Hall",
@@ -12210,9 +12210,9 @@
  "Warrnambool Central": {
   "venue": "Uniting Church Hall",
   "address": "115 Koroit Street, (access via rear carpark), Warrnambool, 3280",
-  "lat": -38.380886,
-  "lng": 142.477586,
-  "precision": "street"
+  "lat": -38.384701,
+  "lng": 142.484439,
+  "precision": "vec2022"
  },
  "Warrnambool East": {
   "venue": "Warrnambool East Primary School",
@@ -12553,9 +12553,9 @@
  "Willaura": {
   "venue": "Willaura Memorial Hall",
   "address": "93 Main Street, Willaura, 3379",
-  "lat": -37.544598,
-  "lng": 142.742638,
-  "precision": "osm"
+  "lat": -37.544661,
+  "lng": 142.742418,
+  "precision": "vec2022"
  },
  "Williamstown": {
   "venue": "Williamstown Town Hall",
