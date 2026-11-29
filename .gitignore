@@ -1,6 +1,4 @@
 results.sqlite
-greens.html
-greens-victoria.html
 *.htm
 !fixtures/*.htm
 .claude/

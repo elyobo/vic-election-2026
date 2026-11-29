@@ -6,7 +6,7 @@ full_width: true
 {@partial "freshness.md"}
 
 
-Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Search the table to find a candidate.
+Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Pick a candidate, or search the table.
 
 ```sql districts
 select distinct district from vec.results order by 1
@@ -14,6 +14,14 @@ select distinct district from vec.results order by 1
 
 ```sql parties
 select distinct party from vec.results order by 1
+```
+
+```sql candidates
+-- Apostrophes (O'BRIEN) would break the quoted filter below; '_' is LIKE's single-character wildcard, so it still matches them.
+select distinct replace(candidate, '''', '_') as value, candidate || ' (' || district || ')' as label
+from vec.results
+where district like '${inputs.district.value}'
+order by candidate
 ```
 
 ```sql sections
@@ -26,6 +34,9 @@ select distinct section from vec.results order by 1
 </Dropdown>
 <Dropdown name=party data={parties} value=party title="Party" defaultValue="%">
     <DropdownOption value="%" valueLabel="All parties"/>
+</Dropdown>
+<Dropdown name=candidate data={candidates} value=value label=label title="Candidate" defaultValue="%">
+    <DropdownOption value="%" valueLabel="All candidates"/>
 </Dropdown>
 <Dropdown name=section data={sections} value=section title="Vote type" defaultValue="%">
     <DropdownOption value="%" valueLabel="All vote types"/>
@@ -50,6 +61,7 @@ select
         || printf('%.1f%%', 100 * votes / formal) || '</div>' as share_cell
 from vec.results
 where district like '${inputs.district.value}'
+    and candidate like '${inputs.candidate.value}'
     and party like '${inputs.party.value}'
     and section like '${inputs.section.value}'
     and formal > 0
