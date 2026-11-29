@@ -116,7 +116,7 @@
 			head: (f) => `<b>${esc(f.properties.venues.join(', '))}</b><br>${esc(f.properties.district)}`,
 			priorAt: (sum) => ` at ${esc(sum.priorVenues.join(', '))}`,
 			noPrior: 'no 2022 centre matched',
-			hatchNote: 'Hatched: no 2022 centre matched, so no swing (each 2022 centre matches at most one; see the results page)',
+			hatchNote: 'Hatched: no 2022 centre matched, so no swing (each 2022 centre matches at most one; see First preferences by voting centre)',
 			swingWhere: 'where the centre matches a 2022 one and',
 			failed: "The map's voting centre areas didn't load; try reloading the page."
 		},

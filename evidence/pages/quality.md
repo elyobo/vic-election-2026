@@ -23,7 +23,7 @@ from vec.district_quality
 ```
 
 <BigValue data={summary} value=districts title="Districts loaded" />
-<BigValue data={summary} value=reporting_share title="Voting centres reporting" fmt=pct0 />
+<BigValue data={summary} value=reporting_share title="Voting centres reporting" fmt=pct1 />
 <BigValue data={summary} value=zero_vote_candidates title="Candidates with no votes" />
 <BigValue data={summary} value=unexpected_zeros title="Unexpected zeros" />
 <BigValue data={summary} value=venues_all_informal title="Centres all informal" />
