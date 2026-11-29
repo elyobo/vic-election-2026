@@ -2,7 +2,8 @@ import { Database } from "bun:sqlite";
 import partyColours from "./seeds/party_colours.json";
 import results2022 from "./seeds/results_2022.json";
 
-const BASE = "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district";
+// VEC_BASE lets tests serve pages locally.
+const BASE = Bun.env.VEC_BASE ?? "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export type Kind = "candidate" | "informal" | "total";
@@ -70,6 +71,8 @@ const isoLocal = (s: string) => {
   return `${m[3]}-${String(month).padStart(2, "0")}-${m[1].padStart(2, "0")}T${m[4]}`;
 };
 
+const isTotal = (section: string | null, name: string) => section === null || name.endsWith(" total");
+
 export async function parse(html: string): Promise<Parsed> {
   let title = "";
   let updated: string | null = null;
@@ -108,13 +111,43 @@ export async function parse(html: string): Promise<Parsed> {
       if (v === "" || !Number.isInteger(n)) throw new Error(`${district}/${name}[${columns[i].name}]: not a count: ${JSON.stringify(v)}`);
       return n;
     });
-    rows.push({ section, name, isTotal: section === null || name.endsWith(" total"), counts });
+    rows.push({ section, name, isTotal: isTotal(section, name), counts });
   }
-  // A changed layout can parse to no rows, which `check` would pass for want of anything to compare.
-  if (rows.filter((r) => r.section === null).length !== 1) throw new Error(`${district}: expected one grand total row`);
-  if (!rows.some((r) => r.section !== null)) throw new Error(`${district}: no voting centre sections`);
-  if (!updated) throw new Error(`${district}: no "Last updated" time`);
-  return { district, updated, columns: columns.map((c) => ({ ...c, kind: kindOf(c.name) })), rows };
+  return validate({ district, updated, columns: columns.map((c) => ({ ...c, kind: kindOf(c.name) })), rows });
+}
+
+/** Checks `check` can't make: it compares the rows that are there, so it passes a table with rows missing. */
+export function validate(p: Parsed): Parsed {
+  for (const r of p.rows)
+    if (r.counts.length !== p.columns.length || !r.counts.every((n) => Number.isInteger(n) && n >= 0))
+      throw new Error(`${p.district}/${r.name}: ${r.counts.length} counts for ${p.columns.length} columns, or not all counts`);
+  if (p.rows.filter((r) => r.section === null).length !== 1) throw new Error(`${p.district}: expected one grand total row`);
+  if (!p.rows.some((r) => r.section !== null)) throw new Error(`${p.district}: no voting centre sections`);
+  if (!p.updated) throw new Error(`${p.district}: no "Last updated" time`);
+  return p;
+}
+
+const csvLine = (fields: (string | number | null)[]) =>
+  fields.map((f) => { const s = String(f ?? ""); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; }).join(",") + "\n";
+const csvFields = (line: string) => [...`,${line}`.matchAll(/,(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1]?.replaceAll('""', '"') ?? m[2]);
+
+/**
+ * A parsed page as text, for versioned snapshots: column names, then "updated" and the affiliations, then one row per
+ * page row, in page order. It's the page as published, before `repair`, so repair rules can be rerun over old snapshots.
+ */
+export const toCsv = (p: Parsed) =>
+  csvLine(["section", "venue", ...p.columns.map((c) => c.name)]) +
+  csvLine(["updated", p.updated, ...p.columns.map((c) => c.affiliation)]) +
+  p.rows.map((r) => csvLine([r.section, r.name, ...r.counts])).join("");
+
+export function fromCsv(district: string, csv: string): Parsed {
+  const [names, [, updated, ...affiliations] = [], ...rows] = csv.trimEnd().split("\n").map(csvFields);
+  return validate({
+    district,
+    updated: updated || null,
+    columns: names.slice(2).map((name, i) => ({ name, affiliation: affiliations[i] || null, kind: kindOf(name) })),
+    rows: rows.map(([section, name, ...counts]) => ({ section: section || null, name, isTotal: isTotal(section || null, name), counts: counts.map((v) => v === "" ? NaN : Number(v)) })),
+  });
 }
 
 /**

@@ -2,3 +2,5 @@ results.sqlite
 *.htm
 !fixtures/*.htm
 .claude/
+/data/
+/failed/

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import nominations from "./seeds/candidates.json";
-import { check, districtUrl, ambiguousParties, fetchText, inkFor, melbourneToUtc, repair, load, open, parse, type Parsed } from "./vec";
+import { check, districtUrl, fromCsv, toCsv, ambiguousParties, fetchText, inkFor, melbourneToUtc, repair, load, open, parse, type Parsed } from "./vec";
 
 // Frozen copy of the Richmond page as saved on 2026-11-29; the live page keeps changing.
 const fixture = await Bun.file(`${import.meta.dir}/fixtures/richmond.htm`).text();
@@ -39,6 +39,22 @@ describe("parse (Richmond fixture)", () => {
     expect(p.rows.map((r) => r.name)).not.toContain("Ordinary votes");
     expect(p.rows.some((r) => r.name.startsWith("Percentage"))).toBe(false);
     expect(p.rows).toHaveLength(30);
+  });
+});
+
+describe("CSV snapshots", () => {
+  test("a parsed page survives the round trip", async () => {
+    const p = await parse(fixture);
+    expect(fromCsv(p.district, toCsv(p))).toEqual(p);
+  });
+
+  test("quotes commas, quotes and empty cells", () => {
+    const p: Parsed = {
+      district: "X", updated: "2026-11-29T09:05:11",
+      columns: [{ name: "O'BRIEN, Pat", affiliation: 'The "Quoted" Party', kind: "candidate" }, { name: "Total votes polled", affiliation: null, kind: "total" }],
+      rows: [{ section: "Ordinary votes", name: "Hall, Main", isTotal: false, counts: [1, 1] }, { section: null, name: "Grand total", isTotal: true, counts: [1, 1] }],
+    };
+    expect(fromCsv("X", toCsv(p))).toEqual(p);
   });
 });
 
@@ -393,4 +409,48 @@ test("load stores the published time and its UTC equivalent", async () => {
   const db = open();
   load(db, repair(await parse(fixture), nominations), "fixture");
   expect(db.query("SELECT updated, updated_utc FROM districts").get()).toEqual({ updated: "2026-11-29T04:00:57", updated_utc: "2026-11-28T17:00:57Z" });
+});
+
+describe("extract.ts fallback", () => {
+  let page = fixture;
+  const server = Bun.serve({ port: 0, fetch: () => new Response(page) });
+  const cwd = `${Bun.env.TMPDIR ?? "/tmp"}/extract-${process.pid}`;
+  // Async: spawnSync would block the server in this process.
+  const run = async () => {
+    const p = Bun.spawn(["bun", `${import.meta.dir}/extract.ts`, "Richmond"], {
+      cwd, env: { ...Bun.env, VEC_BASE: server.url.href.replace(/\/$/, ""), DB: ":memory:" }, stderr: "pipe", stdout: "pipe",
+    });
+    return { code: await p.exited, err: await new Response(p.stderr).text() };
+  };
+  beforeAll(async () => { await Bun.$`rm -rf ${cwd} && mkdir -p ${cwd}`; });
+  afterAll(async () => { server.stop(); await Bun.$`rm -rf ${cwd}`; });
+
+  test("a broken page with no snapshot is missing", async () => {
+    page = "<h1>Richmond district results by voting centre</h1>";
+    expect(await run()).toMatchObject({ code: 2, err: expect.stringContaining("missing: Richmond") });
+    expect(await Bun.file(`${cwd}/failed/Richmond.htm`).text()).toBe(page);
+  });
+
+  test("a good page loads and is snapshotted", async () => {
+    page = fixture;
+    expect((await run()).code).toBe(0);
+    expect(fromCsv("Richmond", await Bun.file(`${cwd}/data/Richmond.csv`).text())).toEqual(await parse(fixture));
+  });
+
+  test("a broken page keeps the snapshot", async () => {
+    page = "<h1>Richmond district results by voting centre</h1>";
+    expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("kept the snapshot: Richmond") });
+  });
+
+  test("another district's page at this URL keeps the snapshot", async () => {
+    page = fixture.replace("<h1>Richmond", "<h1>Kew");
+    expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("page is for Kew") });
+  });
+
+  test("a truncated snapshot is rejected", async () => {
+    const csv = await Bun.file(`${cwd}/data/Richmond.csv`).text();
+    await Bun.write(`${cwd}/data/Richmond.csv`, csv.split("\n").filter((l) => !l.startsWith(",Total first")).join("\n"));
+    page = "junk";
+    expect(await run()).toMatchObject({ code: 2, err: expect.stringContaining("snapshot not loaded") });
+  });
 });
