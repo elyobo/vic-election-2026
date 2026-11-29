@@ -6,7 +6,7 @@ full_width: true
 {@partial "freshness.md"}
 
 
-Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Swing is the change in share, in percentage points, from the 2022 election at the same place: election-day centres in the same building as a 2022 one, else with the same name (within 1 km), else the nearest within 300 m, with each 2022 centre matched at most once, and declaration votes by type; parties by registered name, independents by name. Pick a candidate, or search the table.
+Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Swing is the change in share, in percentage points, from the 2022 election at the same place: election-day centres in the same building as a 2022 one, else with the same name (within 1 km), else the nearest within 300 m, with each 2022 centre matched at most once, and declaration votes by type; parties by registered name, independents by name. Pick a candidate, or search the table. "Biggest gain" and "Biggest loss" show one row per voting centre: the candidate whose share rose or fell most there, among those with a 2022 comparison; the party and candidate filters then pick centres where that party or candidate gained or lost most. Centres with no 2022 comparison (early voting centres, Narracan, and those under the minimum formal votes) aren't listed.
 
 <!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes (O'BRIEN, "I'm Voting to Avoid the Fine"). -->
 
@@ -42,9 +42,35 @@ select distinct replace(section, '''', '''''') as value, section as label from v
 <Dropdown name=section data={sections} value=value label=label title="Vote type" defaultValue="%">
     <DropdownOption value="%" valueLabel="All vote types"/>
 </Dropdown>
+<Dropdown name=show title="Show" defaultValue="0">
+    <DropdownOption value="0" valueLabel="Every candidate"/>
+    <DropdownOption value="1" valueLabel="Biggest gain"/>
+    <DropdownOption value="-1" valueLabel="Biggest loss"/>
+</Dropdown>
 <Slider name=min_formal title="Minimum formal votes" min=0 max=2000 step=50 defaultValue=0 />
 
 ```sql shares
+with base as (
+    select
+        *,
+        votes / formal as share,
+        -- A 2022 count under the minimum would give wild swings, so it's dropped like a 2026 one.
+        case when prior_formal >= ${inputs.min_formal} then prior_votes / prior_formal end as prior_share
+    from vec.results
+    where district like '${inputs.district.value}'
+        and section like '${inputs.section.value}'
+        and formal > 0
+        and formal >= ${inputs.min_formal}
+),
+-- Ranked before the party and candidate filters, so those pick centres where that party or candidate gained or lost most.
+-- show is 0 (every candidate), 1 (biggest gain) or -1 (biggest loss); multiplying the swing by it makes the wanted one sort first.
+ranked as (
+    select
+        *,
+        100 * (share - prior_share) as swing,
+        row_number() over (partition by district, section, venue order by ${inputs.show.value} * (share - prior_share) desc nulls last, votes desc) as place
+    from base
+)
 select
     candidate,
     party,
@@ -53,10 +79,9 @@ select
     section,
     votes,
     formal,
-    votes / formal as share,
-    -- A 2022 count under the minimum would give wild swings, so it's dropped like a 2026 one.
-    case when prior_formal >= ${inputs.min_formal} then prior_votes / prior_formal end as prior_share,
-    case when prior_formal >= ${inputs.min_formal} then 100 * (votes / formal - prior_votes / prior_formal) end as swing,
+    share,
+    prior_share,
+    swing,
     prior_venue,
     -- Party-coloured cell, darker with higher share. The table sorts on the cell's text, so it starts with a hidden zero-padded share.
     '<span hidden>' || lpad(round(1000 * votes / formal)::int::varchar, 4, '0') || '</span>'
@@ -64,14 +89,11 @@ select
         || round(15 + 85 * least(votes / formal / 0.6, 1)) || '%, transparent)'
         || case when votes / formal >= 0.3 then ';color:' || ink else '' end || '">'
         || printf('%.1f%%', 100 * votes / formal) || '</div>' as share_cell
-from vec.results
-where district like '${inputs.district.value}'
-    and candidate like '${inputs.candidate.value}'
+from ranked
+where candidate like '${inputs.candidate.value}'
     and party like '${inputs.party.value}'
-    and section like '${inputs.section.value}'
-    and formal > 0
-    and formal >= ${inputs.min_formal}
-order by share desc
+    and (${inputs.show.value} = 0 or (place = 1 and ${inputs.show.value} * swing > 0))
+order by case when ${inputs.show.value} = 0 then share else ${inputs.show.value} * swing end desc
 ```
 
 <DataTable data={shares} search=true rows=50>

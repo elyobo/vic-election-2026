@@ -2,7 +2,8 @@
 	Election-day voting centres as Voronoi cells (static/cells.geojson, from seeds/cells.py), or with level="district",
 	districts (static/districts.geojson, from seeds/districts.py).
 	Shades each area by the winning candidate's party colour, or by one party's share (or swing since 2022) when
-	`party` is set; intensity follows share, as in the results table.
+	`party` is set; intensity follows share, as in the results table. `party` '+' or '-' shades by the party colour of
+	the candidate who gained or lost most since 2022, intensity following the swing.
 	data: rows of district, venue, candidate, party, colour, votes, formal, prior_venue, prior_formal, prior_votes.
 	districtData: rows of district, candidate, party, colour, votes, formal, venues_reporting, venues, prior_formal, prior_votes.
 -->
@@ -187,7 +188,18 @@
 
 	// The leading candidate's, or the chosen party's, colour and share; null if the party isn't standing there
 	// (or, with leadsOnly, isn't leading there). With swing, a hatch and no share if the centre has no 2022 match.
+	// Ranking by swing considers only candidates with a 2022 comparison.
 	function shade(sum) {
+		if (ranking) {
+			if (sum.priorFormal == null) return { colour: (hatch ??= makeHatch()), s: null };
+			let top = null;
+			let most = 0;
+			for (const c of sum.cands) {
+				const s = ranking * (swingOf(c, sum) ?? 0);
+				if (s > most) [top, most] = [c, s];
+			}
+			return top && { colour: top.colour, s: most, top };
+		}
 		if (party === '%') return { colour: sum.cands[0].colour, s: share(sum.cands[0].votes, sum.formal) };
 		const mine = sum.cands.filter((c) => c.party === party);
 		if (!mine.length || (leadsOnly && sum.cands[0].party !== party)) return null;
@@ -221,7 +233,12 @@
 			: swinging
 				? `; ${view.noPrior}`
 				: '';
-		return `${head}<br>${sum.formal.toLocaleString()} formal votes${since}<br>${lines.join('<br>')}`;
+		// The ranked candidate may not be among the top four by votes.
+		const top = ranking && shade(sum)?.top;
+		const ranked = top
+			? `<br><b>Biggest ${ranking > 0 ? 'gain' : 'loss'}: ${esc(top.candidate)} (${esc(top.party)}) ${pts(swingOf(top, sum))}</b>`
+			: '';
+		return `${head}<br>${sum.formal.toLocaleString()} formal votes${since}${ranked}<br>${lines.join('<br>')}`;
 	}
 
 	// Reactive, so the statements using it re-run when the district changes.
@@ -251,17 +268,24 @@
 	let swatch = '#888';
 	let comparable = true;
 	let hatched = false;
-	$: swinging = swing && party !== '%';
+	let unmoved = false;
+	// 1 for the biggest gain, -1 for the biggest loss.
+	$: ranking = { '+': 1, '-': -1 }[party] ?? 0;
+	// Ranking compares with 2022 too.
+	$: swinging = !!ranking || (swing && party !== '%');
 	$: if (map && areas[level] === null) layer?.remove();
-	$: if (map && areas[level]) draw(view, party, district, leadsOnly, intensity, minFill, maxFill, swinging);
+	$: if (map && areas[level]) draw(view, party, district, leadsOnly, intensity, minFill, maxFill, swinging, ranking);
 	function draw() {
 		layer?.remove();
 		const features = areas[level].features.filter((f) => district === '%' || f.properties.district === district);
 		const sums = new Map(features.map((f) => [f, summarise(f)]));
 		// One party's share varies over a narrow band, so its shading spans the shown cells' range; winners use a fixed one.
-		const shades = [...sums.values()].filter((s) => s.formal).map(shade).filter(Boolean);
+		const counted = [...sums.values()].filter((s) => s.formal);
+		const shades = counted.map(shade).filter(Boolean);
 		const ss = shades.map((sh) => sh.s).filter((s) => s != null);
 		comparable = ss.length > 0;
+		// Ranking leaves an area clear when it has a 2022 comparison but nobody moved that way.
+		unmoved = !!ranking && counted.some((s) => s.priorFormal != null);
 		hatched = ss.length < shades.length;
 		range =
 			party === '%' || !ss.length
@@ -270,7 +294,7 @@
 					? // A few small centres swing wildly; scaling to them would wash out the rest.
 						{ lo: 0, hi: ss.toSorted((a, b) => a - b)[Math.floor(0.95 * (ss.length - 1))] }
 					: { lo: Math.min(...ss), hi: Math.max(...ss) };
-		swatch = party === '%' ? '#888' : (shades.find((sh) => sh.s != null)?.colour ?? '#888');
+		swatch = party === '%' || ranking ? '#888' : (shades.find((sh) => sh.s != null)?.colour ?? '#888');
 		layer = L.geoJSON(
 			{ type: 'FeatureCollection', features },
 			{
@@ -296,31 +320,40 @@
 	</p>
 {/if}
 {#if swinging && !comparable}
-	<p class="text-sm mb-4 text-base-content-muted">No area shown has a 2022 comparison for {party}.</p>
-{:else if swinging}
+	<p class="text-sm mb-4 text-base-content-muted">
+		{unmoved
+			? `No candidate ${ranking > 0 ? 'gained' : 'lost'} share since 2022 in the areas shown.`
+			: `No area shown has a 2022 comparison${ranking ? '' : ` for ${party}`}.`}
+	</p>
+{:else if swinging && !ranking}
 	<p class="text-sm mb-4 flex items-center gap-2" class:hidden={!intensity}>
 		Shading
-		<span class="whitespace-nowrap">{pts(-range.hi)} or more</span>
+		<span class="whitespace-nowrap">{pts(-range.hi)} or less</span>
 		<span
 			class="inline-block w-32 h-3 rounded shrink-0"
 			style="background: linear-gradient(to right, color-mix(in srgb, {LOSS} {opacity(range.hi) * 100}%, transparent), color-mix(in srgb, {LOSS} {opacity(range.lo) * 100}%, transparent) 50%, color-mix(in srgb, {GAIN} {opacity(range.lo) * 100}%, transparent) 50%, color-mix(in srgb, {GAIN} {opacity(range.hi) * 100}%, transparent))"
 		/>
 		<span class="whitespace-nowrap">{pts(range.hi)} or more</span>
 		<span class="text-base-content-muted">
-			points of formal votes for {party} since 2022, {view.swingWhere} {party} stood at both
+			points of formal votes for {party} since 2022, {view.swingWhere} {party} stood in both elections
 		</span>
 	</p>
 {:else}
 	<p class="text-sm mb-4 flex items-center gap-2" class:hidden={!intensity}>
 		Shading
-		<span>{pct(range.lo)}{party === '%' ? ' or less' : ''}</span>
+		<span class="whitespace-nowrap">{ranking ? '0' : `${pct(range.lo)}${party === '%' ? ' or less' : ''}`}</span>
 		<span
-			class="inline-block w-32 h-3 rounded"
+			class="inline-block w-32 h-3 rounded shrink-0"
 			style="background: linear-gradient(to right, color-mix(in srgb, {swatch} {opacity(range.lo) * 100}%, transparent), color-mix(in srgb, {swatch} {opacity(range.hi) * 100}%, transparent))"
 		/>
-		<span>{pct(range.hi)}{party === '%' ? ' or more' : ''}</span>
+		<span class="whitespace-nowrap">{ranking ? `${pts(ranking * range.hi)} or ${ranking > 0 ? 'more' : 'less'}` : `${pct(range.hi)}${party === '%' ? ' or more' : ''}`}</span>
 		<span class="text-base-content-muted">
-			{party === '%' ? "of formal votes for the leading candidate, in their party's colour" : `of formal votes for ${party}, across the areas shown`}
+			{#if ranking}
+				points of formal votes since 2022, in the party colour of the candidate who {ranking > 0 ? 'gained' : 'lost'} most,
+				{view.swingWhere} the candidate (or their party) stood in both elections; clear where nobody {ranking > 0 ? 'gained' : 'lost'} share
+			{:else}
+				{party === '%' ? "of formal votes for the leading candidate, in their party's colour" : `of formal votes for ${party}, across the areas shown`}
+			{/if}
 		</span>
 	</p>
 {/if}

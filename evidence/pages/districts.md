@@ -5,7 +5,7 @@ full_width: true
 
 {@partial "freshness.md"}
 
-Legislative Assembly first preferences: the VEC's published district totals, over every voting centre and vote type. The load checks that the centres add up to them. Share is of formal votes. Swing is the change in share, in percentage points, from the district's 2022 result (the boundaries haven't changed; parties by registered name, independents by name). Narracan's 2022 election was a supplementary one, so it has no 2022 comparison. The count is still going, and early and postal votes are counted later than election-day votes, so swings can shift as they come in. Counts reporting is the share of centres and vote types with any votes; some, such as "Other early votes", may stay at zero, so it may never reach 100%.
+Legislative Assembly first preferences: the VEC's published district totals, over every voting centre and vote type. The load checks that the centres add up to them. Share is of formal votes. Swing is the change in share, in percentage points, from the district's 2022 result (the boundaries haven't changed; parties by registered name, independents by name). Narracan's 2022 election was a supplementary one, so it has no 2022 comparison. The count is still going, and early and postal votes are counted later than election-day votes, so swings can shift as they come in. Counts reporting is the share of centres and vote types with any votes; some, such as "Other early votes", may stay at zero, so it may never reach 100%. "Biggest gain" and "Biggest loss" show one row per district: the candidate whose share rose or fell most there, among those with a 2022 comparison; the party filter then picks districts where that party gained or lost most. Narracan has no 2022 comparison, so it isn't listed.
 
 <!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes ("I'm Voting to Avoid the Fine"). -->
 
@@ -23,8 +23,28 @@ select distinct replace(party, '''', '''''') as value, party as label from vec.d
 <Dropdown name=party data={parties} value=value label=label title="Party" defaultValue="%">
     <DropdownOption value="%" valueLabel="All parties"/>
 </Dropdown>
+<Dropdown name=show title="Show" defaultValue="0">
+    <DropdownOption value="0" valueLabel="Every candidate"/>
+    <DropdownOption value="1" valueLabel="Biggest gain"/>
+    <DropdownOption value="-1" valueLabel="Biggest loss"/>
+</Dropdown>
 
 ```sql shares
+with base as (
+    select *, votes / formal as share, prior_votes / prior_formal as prior_share
+    from vec.district_results
+    where district like '${inputs.district.value}'
+        and formal > 0
+),
+-- Ranked before the party filter, so it picks districts where that party gained or lost most.
+-- show is 0 (every candidate), 1 (biggest gain) or -1 (biggest loss); multiplying the swing by it makes the wanted one sort first.
+ranked as (
+    select
+        *,
+        100 * (share - prior_share) as swing,
+        row_number() over (partition by district order by ${inputs.show.value} * (share - prior_share) desc nulls last, votes desc) as place
+    from base
+)
 select
     candidate,
     party,
@@ -32,20 +52,19 @@ select
     votes,
     formal,
     venues_reporting / venues as reporting,
-    votes / formal as share,
-    prior_votes / prior_formal as prior_share,
-    100 * (votes / formal - prior_votes / prior_formal) as swing,
+    share,
+    prior_share,
+    swing,
     -- Party-coloured cell, darker with higher share. The table sorts on the cell's text, so it starts with a hidden zero-padded share.
     '<span hidden>' || lpad(round(1000 * votes / formal)::int::varchar, 4, '0') || '</span>'
         || '<div style="text-align:right;padding:0 .4em;border-radius:3px;background:color-mix(in srgb, ' || colour || ' '
         || round(15 + 85 * least(votes / formal / 0.6, 1)) || '%, transparent)'
         || case when votes / formal >= 0.3 then ';color:' || ink else '' end || '">'
         || printf('%.1f%%', 100 * votes / formal) || '</div>' as share_cell
-from vec.district_results
-where district like '${inputs.district.value}'
-    and party like '${inputs.party.value}'
-    and formal > 0
-order by share desc
+from ranked
+where party like '${inputs.party.value}'
+    and (${inputs.show.value} = 0 or (place = 1 and ${inputs.show.value} * swing > 0))
+order by case when ${inputs.show.value} = 0 then share else ${inputs.show.value} * swing end desc
 ```
 
 <DataTable data={shares} search=true rows=50>
