@@ -38,7 +38,7 @@ for sr, boundary in zip(records, boundaries):
     k = math.cos(math.radians(boundary.centroid.y))
     squash = lambda g: affinity.scale(g, xfact=k, origin=(0, 0))
     unsquash = lambda g: affinity.scale(g, xfact=1 / k, origin=(0, 0))
-    # A centre outside the district (just over a border) still gets the part of the district nearest it.
+    # A centre outside the district (just over a border) gets the part of the district nearest it, if any is.
     pts = points.get(district, {})
     if not pts:
         continue
@@ -50,10 +50,13 @@ for sr, boundary in zip(records, boundaries):
     clipped = [cell.intersection(boundary) for cell in cells]
     assert abs(sum(c.area for c in clipped) - boundary.area) < 1e-6 * boundary.area, f"{district}: cells don't tile the district"
     for (p, venues), cell in zip(pts.items(), clipped):
+        if cell.is_empty:
+            missing += [f"{names[district]}: {v} (nearest to none of the district)" for v in venues]
+            continue
         geom = shapely.set_precision(cell, 1e-5)
         features.append({"type": "Feature", "properties": {"district": names[district], "venues": venues, "precision": precision[p]},
                          "geometry": mapping(geom)})
 
-print(f"{len(features)} cells; no location: {len(missing)}", file=sys.stderr)
+print(f"{len(features)} cells; not mapped: {len(missing)}", file=sys.stderr)
 print("\n".join(missing), file=sys.stderr)
 json.dump({"type": "FeatureCollection", "features": features}, sys.stdout, separators=(",", ":"))
