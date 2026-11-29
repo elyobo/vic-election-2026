@@ -8,5 +8,5 @@ select * from vec.freshness
 </script>
 
 <Alert status="info">
-<b>VEC results as at {melbourne(freshness[0]?.results_updated)}</b>, the latest update across {freshness[0]?.districts} districts (oldest {melbourne(freshness[0]?.oldest_district_update)}). Last checked {melbourne(freshness[0]?.checked)}; this site checks the VEC hourly. Counts are provisional.
+<b>VEC results as at {melbourne(freshness[0]?.results_updated)}</b>, the latest update across {freshness[0]?.districts} districts (oldest {melbourne(freshness[0]?.oldest_district_update)}). Last checked {melbourne(freshness[0]?.checked)}; this site checks the VEC hourly. Counts are provisional. Results © Victorian Electoral Commission, <a href="https://www.vec.vic.gov.au/Legal">CC BY 4.0</a>.
 </Alert>

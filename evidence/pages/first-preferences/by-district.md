@@ -1,5 +1,6 @@
 ---
-title: First preferences by district
+og:
+    title: First preferences by district
 full_width: true
 ---
 
