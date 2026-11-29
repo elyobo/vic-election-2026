@@ -14,6 +14,7 @@
 	export let district = '%';
 	export let leadsOnly = false;
 	export let intensity = true;
+	export let maxOpacity = 100;
 	export let height = 640;
 
 	let el, L, map, layer, cells;
@@ -51,9 +52,9 @@
 	}, {});
 
 	const share = (votes, formal) => (formal > 0 ? votes / formal : null);
-	// Capped below 1 so the basemap stays readable under the strongest shares.
 	// Fills need more weight over the dark basemap to read as strongly as over the light one.
-	$: [minFill, maxFill] = dark ? [0.25, 0.9] : [0.1, 0.65];
+	$: maxFill = (maxOpacity ?? 100) / 100;
+	$: minFill = Math.min(dark ? 0.25 : 0.1, maxFill);
 	const opacity = (s) =>
 		minFill +
 		(maxFill - minFill) * (intensity ? Math.min(Math.max((s - range.lo) / (range.hi - range.lo || 1), 0), 1) : 1);
