@@ -74,5 +74,6 @@ Vote share is calculated against formal votes (`total` minus `informal`), as the
 - `partials/freshness.md` is included at the top of every page: the latest VEC update, oldest district update and last check, in Melbourne time.
 - `toLocaleString` throws if `dateStyle`/`timeStyle` are combined with `timeZoneName`; in a page `<script>`, that fails the build's prerender with a bare 500.
 - The map is a custom Leaflet component: the built-in `AreaMap` shades from one value on one palette, and its default CARTO basemap now needs an API key. It uses OpenStreetMap tiles, greyscale (inverted in dark mode), with fill opacity set by the page's "Opacity" slider (lower it to see streets under the fills). The controls share one row; the wrapper overrides the Slider's `mb-10` and `w-40` classes, so check it after Evidence upgrades. Its container sets `isolation: isolate`, or Leaflet's panes cover dropdown menus.
+  It has a full screen button (Fullscreen API on the map element; hidden where unsupported, e.g. iPhone).
 - Filter in components rather than SQL where possible: the map's page runs one unfiltered query, so the build prerenders it once.
 - The dev server doesn't pick up edits under `components/` when run inside Claude Code's sandbox (file watching fails); run it outside or restart it.

@@ -35,6 +35,26 @@
 			maxZoom: 18,
 			className: 'greyscale'
 		}).addTo(map);
+		// Not offered on iPhone, which only allows video full screen.
+		if (el.requestFullscreen) {
+			const full = L.control({ position: 'topleft' });
+			full.onAdd = () => {
+				const bar = L.DomUtil.create('div', 'leaflet-bar');
+				const a = L.DomUtil.create('a', '', bar);
+				a.href = '#';
+				a.role = 'button';
+				a.title = 'Full screen';
+				a.innerHTML =
+					'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg>';
+				L.DomEvent.on(a, 'click', (e) => {
+					L.DomEvent.preventDefault(e);
+					document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen();
+				});
+				return bar;
+			};
+			full.addTo(map);
+		}
+		el.addEventListener('fullscreenchange', () => map.invalidateSize());
 		cells = await (await fetch(addBasePath('/cells.geojson'))).json();
 		return () => observer.disconnect();
 	});
