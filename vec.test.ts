@@ -291,6 +291,23 @@ describe("repair", () => {
     expect(db.query(`SELECT count(*) = count(DISTINCT venue || candidate) AS ok FROM (${sql})`).get()).toEqual({ ok: 1 });
   });
 
+  test("district_results source reads the district totals and joins 2022 district votes", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    const sql = await Bun.file(`${import.meta.dir}/evidence/sources/vec/district_results.sql`).text();
+    const row = (where: string, arg: string) => db.query(`SELECT votes, formal, venues_reporting, venues, prior_formal, prior_votes FROM (${sql}) WHERE ${where} = ?`).get(arg);
+    const { reporting, venues } = db.query(`SELECT count(*) FILTER (WHERE total > 0) AS reporting, count(*) AS venues FROM venue_counts WHERE NOT is_total`).get() as Record<string, number>;
+    const greens = db.query(`SELECT x.votes, g.formal FROM venue_counts g JOIN candidates c ON c.district_id = g.district_id
+      JOIN votes x ON x.venue_id = g.venue_id AND x.pos = c.pos WHERE g.is_total AND g.section IS NULL AND c.party = 'The Greens'`).get() as Record<string, number>;
+    expect(row("party", "The Greens")).toEqual({ ...greens, venues_reporting: reporting, venues, prior_formal: 39731, prior_votes: 13771 });
+    expect(row("party", "One Nation Victoria")).toMatchObject({ prior_formal: 39731, prior_votes: null });
+    db.run("INSERT INTO prior_district_votes VALUES ('Richmond', NULL, 'MAYNARD, Christine', 7)");
+    expect(row("candidate", "MAYNARD, Christine")).toMatchObject({ prior_votes: 7 });
+    expect(row("candidate", "MEYER, David")).toMatchObject({ prior_votes: null });
+    expect(db.query(`SELECT count(*) = count(DISTINCT district || candidate) AS ok, count(*) AS n FROM (${sql})`).get())
+      .toEqual({ ok: 1, n: (db.query("SELECT count(*) AS n FROM candidates").get() as { n: number }).n });
+  });
+
   test("ambiguousParties flags a registered party printed under two labels", async () => {
     const r = repair(await parse(fixture), nominations);
     const db = open();

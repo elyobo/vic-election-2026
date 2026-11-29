@@ -1,4 +1,5 @@
-# 2022 first preferences for the 2026 election-day centres and declaration vote types that match a 2022 one, for swings.
+# 2022 first preferences for the 2026 election-day centres and declaration vote types that match a 2022 one, and for
+# each district (same boundaries both years), for swings.
 # Election-day centres match a 2022 centre of the same district in the same building within NEAR km (the VEC renames
 # booths that move: 2026 Richmond East is 2022 Richmond's church), else with the same name within NAMED km, else the
 # nearest within NEAR km; each tier closest pairs first, and each 2022 centre matches at most one 2026 centre (2026
@@ -51,21 +52,29 @@ assert labels - set(PARTIES) - DROPPED <= rpps, labels - set(PARTIES) - DROPPED 
 assert not DROPPED & rpps, DROPPED & rpps
 
 results: dict[tuple, dict] = {}  # (district, 2022 venue) → {"kind", "Total Votes", "Informal Votes", "votes": {(rpp, candidate): n}}
+totals: dict[str, dict] = {}  # district → the same over every vote type, early votes included
 for row in rows:
     district, venue, name, party, kind, n = (row[k] for k in ("Electorate", "Polling place", "Candidate name", "Party name", "Vote type new", "Votes"))
-    if kind == "Early Votes" or party in DROPPED:
+    if party in DROPPED:
         continue
-    r = results.setdefault((district, venue), {"kind": kind, "votes": {}})
     if party in ("Total Votes", "Informal Votes"):
-        r[party] = n
+        key = party
     elif party == "Independent":
         # 2022 names are "Nat De Francesco"; middle names vary between elections.
         first = name.lower().split()[0]
-        if match := next((n26 for surname, given, n26 in independents.get(district, [])
-                          if first == given and name.lower().endswith(" " + surname)), None):
-            r["votes"][(None, match)] = n
+        match = next((n26 for surname, given, n26 in independents.get(district, [])
+                      if first == given and name.lower().endswith(" " + surname)), None)
+        if not match:
+            continue
+        key = (None, match)
     else:
-        r["votes"][(PARTIES.get(party, party), None)] = n
+        key = (PARTIES.get(party, party), None)
+    targets = [totals.setdefault(district, {"votes": {}})]
+    if kind != "Early Votes":
+        targets.append(results.setdefault((district, venue), {"kind": kind, "votes": {}}))
+    for r in targets:
+        bucket = r if party in ("Total Votes", "Informal Votes") else r["votes"]
+        bucket[key] = bucket.get(key, 0) + n
 
 points_2022 = {r["VotingLocationName"]: ((r["Lat"], r["Long"]), r["VenueName"])
                for r in sheet(openpyxl.load_workbook(sys.argv[2], read_only=True)["VC Locations"]) if r["Lat"] is not None}
@@ -142,5 +151,7 @@ for (district, section), names in reported.items():
             venues.append([district, venue, old, r["Total Votes"] - r["Informal Votes"]])
             votes += [[district, venue, rpp, cand, n] for (rpp, cand), n in sorted(r["votes"].items(), key=str)]
 
-print(f"{len(venues)} venues matched, {len(votes)} candidate rows", file=sys.stderr)
-json.dump({"venues": venues, "votes": votes}, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+districts = [[d, r["Total Votes"] - r["Informal Votes"]] for d, r in sorted(totals.items())]
+district_votes = [[d, rpp, cand, n] for d, r in sorted(totals.items()) for (rpp, cand), n in sorted(r["votes"].items(), key=str)]
+print(f"{len(venues)} venues matched, {len(votes)} candidate rows, {len(districts)} districts", file=sys.stderr)
+json.dump({"venues": venues, "votes": votes, "districts": districts, "district_votes": district_votes}, sys.stdout, ensure_ascii=False, separators=(",", ":"))

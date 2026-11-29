@@ -28,7 +28,8 @@ for district, venue in sqlite3.connect(sys.argv[2]).execute("""
 
 features = []
 records = list(shapefile.Reader(sys.argv[1]).iterShapeRecords())
-# Simplified together, so neighbouring districts keep identical shared edges (no gaps or overlaps).
+# Simplified together, so neighbouring districts keep identical shared edges (no gaps or overlaps). Keep in step with
+# seeds/districts.py, whose district outlines should match these cells.
 boundaries = shapely.coverage_simplify([shape(sr.shape.__geo_interface__).buffer(0) for sr in records], 0.001)
 for sr, boundary in zip(records, boundaries):
     district = sr.record["DISTRICT"]
