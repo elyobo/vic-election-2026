@@ -22,14 +22,16 @@ where section = 'Ordinary votes'
 ```
 
 <!-- Filtering happens in the component, so the build prerenders one copy of the results, not one per selection. -->
+<div class="flex flex-wrap items-center [&_.mb-10]:mb-4 [&_.w-40]:w-24">
 <Dropdown name=district data={districts} value=district title="District" defaultValue="%">
     <DropdownOption value="%" valueLabel="All districts"/>
 </Dropdown>
 <Dropdown name=party data={parties} value=party title="Party" defaultValue="%">
     <DropdownOption value="%" valueLabel="Leading candidate"/>
 </Dropdown>
-
-<Checkbox name=leads_only title="Only where the party leads" />
+<Checkbox name=leads_only title="Only where it leads" />
 <Checkbox name=intensity title="Shade by share" checked=true />
+<Slider name=max_opacity title="Opacity" min=10 max=100 step=5 defaultValue=100 showMaxMin=false size=small />
+</div>
 
-<CellMap data={election_day} district={inputs.district.value} party={inputs.party.value} leadsOnly={inputs.leads_only} intensity={inputs.intensity} />
+<CellMap data={election_day} district={inputs.district.value} party={inputs.party.value} leadsOnly={inputs.leads_only} intensity={inputs.intensity} maxOpacity={inputs.max_opacity} />
