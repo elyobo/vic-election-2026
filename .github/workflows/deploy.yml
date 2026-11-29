@@ -19,18 +19,63 @@ jobs:
     runs-on: ubuntu-latest
     # A stalled crawl would otherwise hold the pages concurrency group, and every later run, for hours.
     timeout-minutes: 20
+    outputs:
+      crawl: ${{ steps.crawl.outputs.code }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: data
+          path: data
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
       - run: bun test
       - run: mise run deps
-      # Fails on any fetch, parse, nomination or totals problem, leaving the last good deploy live.
-      - run: mise run sources
+      - id: crawl
+        run: bun extract.ts --all && code=0 || code=$?; echo "code=$code" >> "$GITHUB_OUTPUT"
+      # Every CSV written passed its checks, so keep them whatever happens next.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: snapshot
+          path: data/*.csv
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: failed-pages
+          path: failed/
+          if-no-files-found: ignore
+      # 3: some districts kept their snapshot, so deploy and fail the run afterwards. Anything else leaves the last
+      # good deploy live: 2 is a missing district or a party with two ballot labels, 1 a crash.
+      - if: steps.crawl.outputs.code != '0' && steps.crawl.outputs.code != '3'
+        run: exit 1
+      - run: npm run sources
+        working-directory: evidence
       - run: npm run build
         working-directory: evidence
       - uses: actions/upload-pages-artifact@v5
         with:
           path: evidence/build
+
+  # Kept apart from build so the third-party code there never holds a token that can push.
+  snapshot:
+    needs: build
+    # A manual run on another branch would otherwise commit that branch's output.
+    if: always() && github.ref == 'refs/heads/main' && needs.build.outputs.crawl != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: data
+      - uses: actions/download-artifact@v8
+        with:
+          name: snapshot
+      - run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898173+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Results as at $(awk -F, 'FNR == 2 { print $2 }' *.csv | sort | tail -1)"
+          git push
 
   deploy:
     needs: build
@@ -44,3 +89,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      - if: needs.build.outputs.crawl == '3'
+        run: echo "::error::Some districts failed to load and kept their last snapshot; see the build log and any failed-pages artifact." && exit 1
