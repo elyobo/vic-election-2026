@@ -1,10 +1,10 @@
 [tools]
-bun = "latest"
+bun = "1.4.5"
 node = "24"
 
 [tasks]
 deps = { dir = "evidence", run = "npm ci", description = "Install Evidence" }
-extract = { run = "bun extract.ts --all", description = "Crawl all districts into results.sqlite (skips if unchanged)" }
+extract = { run = "bun extract.ts --all", description = "Crawl all districts into results.sqlite" }
 sources = { depends = ["extract"], dir = "evidence", run = "npm run sources", description = "Load results.sqlite into Evidence" }
 dev = { dir = "evidence", run = "npm run dev", description = "Start Evidence dev server" }
 view = { depends = ["sources"], dir = "evidence", run = "npm run dev", description = "Crawl, load and open Evidence in the browser" }

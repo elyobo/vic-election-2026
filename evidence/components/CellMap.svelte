@@ -17,16 +17,25 @@
 	export let maxOpacity = 100;
 	export let height = 640;
 
-	let el, L, map, layer, cells;
+	let el, L, map, layer, cells, cellsFailed;
 	let dark = false;
 	let rows = [];
 
-	onMount(async () => {
+	// Synchronous, because Svelte ignores the cleanup an async onMount returns.
+	onMount(() => {
 		const html = document.documentElement;
 		const theme = () => (dark = html.getAttribute('data-theme') === 'dark');
 		theme();
 		const observer = new MutationObserver(theme);
 		observer.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+		init();
+		return () => {
+			observer.disconnect();
+			map?.remove();
+		};
+	});
+
+	async function init() {
 		L = await import('leaflet');
 		map = L.map(el, { preferCanvas: true });
 		// CARTO, Evidence's default basemap, now needs an API key.
@@ -55,9 +64,15 @@
 			full.addTo(map);
 		}
 		el.addEventListener('fullscreenchange', () => map.invalidateSize());
-		cells = await (await fetch(addBasePath('/cells.geojson'))).json();
-		return () => observer.disconnect();
-	});
+		try {
+			const r = await fetch(addBasePath('/cells.geojson'));
+			if (!r.ok) throw new Error(`cells.geojson: HTTP ${r.status}`);
+			cells = await r.json();
+		} catch (e) {
+			console.error(e);
+			cellsFailed = true;
+		}
+	}
 
 	$: load(data);
 	async function load(q) {
@@ -102,7 +117,8 @@
 		if (party === '%') return { colour: sum.cands[0].colour, s: share(sum.cands[0].votes, sum.formal) };
 		const mine = sum.cands.filter((c) => c.party === party);
 		if (!mine.length || (leadsOnly && sum.cands[0].party !== party)) return null;
-		return { colour: mine[0].colour, s: share(mine.reduce((t, c) => t + c.votes, 0), sum.formal) };
+		// The party's top candidate alone: "Independent" groups unrelated candidates.
+		return { colour: mine[0].colour, s: share(mine[0].votes, sum.formal) };
 	}
 
 	function style(sum) {
@@ -121,9 +137,11 @@
 		return `${head}<br>${sum.formal.toLocaleString()} formal votes<br>${lines.join('<br>')}`;
 	}
 
-	const shown = (d) => district === '%' || d === district;
+	// Reactive, so the statements using it re-run when the district changes.
+	$: shown = (d) => district === '%' || d === district;
 	const votes = (n) => `${n.toLocaleString()} formal vote${n === 1 ? '' : 's'}`;
-	// Centres in the results with no cell (not geolocated, or new since cells.geojson was generated).
+	// Centres in the results with no cell: not geolocated, outside the district and nearest to none of it, or new since
+	// cells.geojson was generated.
 	$: mapped = new Set(cells?.features.flatMap((f) => f.properties.venues.map((v) => `${f.properties.district}|${v}`)));
 	$: unmapped = cells
 		? Object.entries(byVenue)
@@ -182,12 +200,15 @@
 	</span>
 </p>
 
-{#if cells}
+{#if cellsFailed}
+	<p class="text-sm mb-4">The map's voting centre areas didn't load; try reloading the page.</p>
+{:else if cells}
 	<div class="text-sm mb-4">
 		{#if unmapped.length}
 			<details>
 				<summary>
-					Not mapped: {unmapped.length} centre{unmapped.length === 1 ? '' : 's'} with no location,
+					Not mapped: {unmapped.length} centre{unmapped.length === 1 ? '' : 's'} with no location, or outside the district
+					and nearest to none of it,
 					{votes(unmapped.reduce((t, c) => t + c.formal, 0))}
 				</summary>
 				<ul class="list-disc ml-6">

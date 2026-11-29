@@ -8,37 +8,38 @@ full_width: true
 
 Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Pick a candidate, or search the table.
 
+<!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes (O'BRIEN, "I'm Voting to Avoid the Fine"). -->
+
 ```sql districts
-select distinct district from vec.results order by 1
+select distinct replace(district, '''', '''''') as value, district as label from vec.results order by 2
 ```
 
 ```sql parties
-select distinct party from vec.results order by 1
+select distinct replace(party, '''', '''''') as value, party as label from vec.results order by 2
 ```
 
 ```sql candidates
--- Apostrophes (O'BRIEN) would break the quoted filter below; '_' is LIKE's single-character wildcard, so it still matches them.
-select distinct replace(candidate, '''', '_') as value, candidate || ' (' || district || ')' as label
+select distinct replace(candidate, '''', '''''') as value, candidate || ' (' || district || ')' as label
 from vec.results
 where district like '${inputs.district.value}'
 order by candidate
 ```
 
 ```sql sections
-select distinct section from vec.results order by 1
+select distinct replace(section, '''', '''''') as value, section as label from vec.results order by 2
 ```
 
 <!-- Single-select with an "All" option: multi-selects that select everything prerender a copy of the result for every intermediate selection, blowing the build up to around 1 GB. -->
-<Dropdown name=district data={districts} value=district title="District" defaultValue="%">
+<Dropdown name=district data={districts} value=value label=label title="District" defaultValue="%">
     <DropdownOption value="%" valueLabel="All districts"/>
 </Dropdown>
-<Dropdown name=party data={parties} value=party title="Party" defaultValue="%">
+<Dropdown name=party data={parties} value=value label=label title="Party" defaultValue="%">
     <DropdownOption value="%" valueLabel="All parties"/>
 </Dropdown>
 <Dropdown name=candidate data={candidates} value=value label=label title="Candidate" defaultValue="%">
     <DropdownOption value="%" valueLabel="All candidates"/>
 </Dropdown>
-<Dropdown name=section data={sections} value=section title="Vote type" defaultValue="%">
+<Dropdown name=section data={sections} value=value label=label title="Vote type" defaultValue="%">
     <DropdownOption value="%" valueLabel="All vote types"/>
 </Dropdown>
 <Slider name=min_formal title="Minimum formal votes" min=0 max=2000 step=50 defaultValue=0 />
@@ -53,11 +54,11 @@ select
     votes,
     formal,
     votes / formal as share,
-    -- Party-coloured cell, darker with higher share. Hidden zero-padded prefix makes the column sort numerically as text.
-    '<div style="text-align:right;padding:0 .4em;border-radius:3px;background:color-mix(in srgb, ' || colour || ' '
+    -- Party-coloured cell, darker with higher share. The table sorts on the cell's text, so it starts with a hidden zero-padded share.
+    '<span hidden>' || lpad(round(1000 * votes / formal)::int::varchar, 4, '0') || '</span>'
+        || '<div style="text-align:right;padding:0 .4em;border-radius:3px;background:color-mix(in srgb, ' || colour || ' '
         || round(15 + 85 * least(votes / formal / 0.6, 1)) || '%, transparent)'
         || case when votes / formal >= 0.3 then ';color:' || ink else '' end || '">'
-        || '<span hidden>' || lpad(round(1000 * votes / formal)::int::varchar, 4, '0') || '</span>'
         || printf('%.1f%%', 100 * votes / formal) || '</div>' as share_cell
 from vec.results
 where district like '${inputs.district.value}'

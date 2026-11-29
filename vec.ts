@@ -1,8 +1,7 @@
 import { Database } from "bun:sqlite";
 import partyColours from "./seeds/party_colours.json";
 
-export const INDEX_URL = "https://www.vec.vic.gov.au/results/2026-results/district-election-page";
-const BASE = `${INDEX_URL}/results-by-district`;
+const BASE = "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export type Kind = "candidate" | "informal" | "total";
@@ -19,45 +18,24 @@ export const districtUrl = (district: string) => {
 };
 
 /**
- * GET with retries on network errors, 429 and 5xx, honouring Retry-After (seconds).
+ * GET with retries on network errors, timeouts, 429 and 5xx, honouring Retry-After (seconds, capped).
  * The VEC sends `no-store` with no ETag or Last-Modified, so there is nothing to revalidate against.
  */
-export async function fetchText(url: string, { attempts = 4, baseDelayMs = 1000 } = {}): Promise<string> {
+export async function fetchText(url: string, { attempts = 4, baseDelayMs = 1000, timeoutMs = 30_000, maxRetryAfterS = 60 } = {}): Promise<string> {
   for (let attempt = 1; ; attempt++) {
     let retryAfter: number | null = null;
     try {
-      const r = await fetch(url);
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
       if (r.ok) return await r.text();
       const err = new Error(`${url}: HTTP ${r.status}`);
       if (r.status !== 429 && r.status < 500) throw Object.assign(err, { fatal: true });
-      retryAfter = Number(r.headers.get("retry-after")) || null;
+      retryAfter = Math.min(Number(r.headers.get("retry-after")) || 0, maxRetryAfterS) || null;
       if (attempt >= attempts) throw err;
     } catch (e) {
       if ((e as { fatal?: boolean }).fatal || attempt >= attempts) throw e;
     }
     await Bun.sleep(retryAfter ? retryAfter * 1000 : baseDelayMs * 2 ** (attempt - 1) * (0.5 + Math.random()));
   }
-}
-
-/** District names linked from the district election index page, and its site-wide "Last updated" time. */
-export async function parseIndex(html: string) {
-  const names = new Set<string>();
-  let updated: string | null = null;
-  let text = "";
-  await new HTMLRewriter()
-    .on("a.results-area-link[data-area-name]", {
-      element(el) {
-        const m = el.getAttribute("data-area-name")!.match(/^(.+) District$/);
-        if (m) names.add(m[1]);
-      },
-    })
-    .on("p", {
-      text(t) { text += t.text; },
-      element(el) { text = ""; el.onEndTag(() => { if (text.includes("Last updated:")) updated ??= isoLocal(text); }); },
-    })
-    .transform(new Response(html))
-    .text();
-  return { districts: [...names].sort(), updated };
 }
 
 // HTMLRewriter passes text through undecoded; the VEC pages only use decimal entities and the basic named ones.
@@ -68,7 +46,6 @@ const clean = (s: string) => decode(s).replace(/\s+/g, " ").trim();
 const kindOf = (name: string): Kind =>
   name === "Informal votes" ? "informal" : name === "Total votes polled" ? "total" : "candidate";
 
-// "Sunday, 29 November 2026 09:05:11" -> "2026-11-29T09:05:11" (Melbourne local time, as published).
 /** "2026-11-29T09:30:11" in Melbourne local time -> "2026-11-28T22:30:11Z", following daylight saving. */
 export function melbourneToUtc(local: string) {
   const [y, mo, d, h, mi, s] = local.split(/[-T:]/).map(Number);
@@ -84,6 +61,7 @@ const MELBOURNE = new Intl.DateTimeFormat("en-AU", {
   year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
 });
 
+// "Sunday, 29 November 2026 09:05:11" -> "2026-11-29T09:05:11" (Melbourne local time, as published).
 const isoLocal = (s: string) => {
   const m = s.match(/(\d{1,2}) (\w+) (\d{4}) (\d{2}:\d{2}:\d{2})/);
   const month = m && MONTHS.indexOf(m[2]) + 1;
@@ -131,6 +109,10 @@ export async function parse(html: string): Promise<Parsed> {
     });
     rows.push({ section, name, isTotal: section === null || name.endsWith(" total"), counts });
   }
+  // A changed layout can parse to no rows, which `check` would pass for want of anything to compare.
+  if (rows.filter((r) => r.section === null).length !== 1) throw new Error(`${district}: expected one grand total row`);
+  if (!rows.some((r) => r.section !== null)) throw new Error(`${district}: no voting centre sections`);
+  if (!updated) throw new Error(`${district}: no "Last updated" time`);
   return { district, updated, columns: columns.map((c) => ({ ...c, kind: kindOf(c.name) })), rows };
 }
 
@@ -181,7 +163,6 @@ export function open(path = ":memory:") {
     CREATE TABLE IF NOT EXISTS venues (id INTEGER PRIMARY KEY,
       district_id INTEGER NOT NULL REFERENCES districts ON DELETE CASCADE,
       section TEXT, name TEXT NOT NULL, is_total INTEGER NOT NULL, UNIQUE (district_id, section, name));
-    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
     CREATE TABLE IF NOT EXISTS votes (venue_id INTEGER NOT NULL REFERENCES venues ON DELETE CASCADE,
       pos INTEGER NOT NULL, votes INTEGER NOT NULL, PRIMARY KEY (venue_id, pos));
   `);
@@ -235,7 +216,7 @@ export function open(path = ":memory:") {
   return db;
 }
 
-/** Replaces any previous load of the same district. */
+/** Replaces any previous load of the same district, unless its totals don't reconcile; then it throws and keeps the old load. */
 export function load(db: Database, p: Parsed, source: string) {
   db.transaction(() => {
     db.run("DELETE FROM districts WHERE name = ?", [p.district]);
@@ -249,6 +230,8 @@ export function load(db: Database, p: Parsed, source: string) {
       const { id: venue } = insVenue.get(id, r.section, r.name, r.isTotal ? 1 : 0) as { id: number };
       r.counts.forEach((n, pos) => insVote.run(venue, pos, n));
     }
+    const mismatches = check(db, p.district);
+    if (mismatches.length) throw Object.assign(new Error(`${p.district}: totals mismatch`), { mismatches });
   })();
 }
 

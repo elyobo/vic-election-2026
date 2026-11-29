@@ -1,7 +1,7 @@
 # Geocodes VEC voting centres: {voting location name: {venue, address, lat, lng, precision}}.
-# precision, in the order tried: "address" (G-NAF address point), "corner" (midpoint of the closest addresses on the
-# two streets), "street" (G-NAF street point), "osm" (OpenStreetMap's Nominatim, by venue name then address, ODbL),
-# "locality" (G-NAF locality point), or "manual" (MANUAL, for venues that matter and nothing above found exactly).
+# precision, in the order tried: "manual" (MANUAL, for venues that matter and nothing below finds exactly), "address"
+# (G-NAF address point), "corner" (midpoint of the closest addresses on the two streets), "osm" (OpenStreetMap's
+# Nominatim, by venue name then address, ODbL), "street" (G-NAF street point), or "locality" (G-NAF locality point).
 # Inputs: the VEC "voting locations" spreadsheet (election downloads page) and the directory holding the
 # VIC_*_psv.psv files from the G-NAF release (data.gov.au, "Standard" folder).
 # Usage: uvx --with openpyxl --with duckdb python -I seeds/venue_locations.py <venues.xlsx> <gnaf dir> > seeds/venue_locations.json

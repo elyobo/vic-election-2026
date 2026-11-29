@@ -1,10 +1,8 @@
 -- One row per candidate per voting centre; section subtotals and district totals excluded.
 select
     d.name as district,
-    d.updated,
     vc.section,
     vc.name as venue,
-    c.pos + 1 as ballot_position,
     c.name as candidate,
     coalesce(c.party, 'Independent') as party,
     c.colour,
