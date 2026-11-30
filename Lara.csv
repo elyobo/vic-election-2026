@@ -1,16 +1,16 @@
 section,venue,"HATHWAY, Sarah","LONG, Samantha","UWIZEYIMANA, Tina","SLATER, Theresa","SPYROS, Steven","RANDALL, Oliver","GEORGE, Ella","BEDDOE, Tim",Informal votes,Total votes polled
-updated,2026-11-30T10:00:06,Socialist Alliance,Animal Justice Party,Family First,The Greens,One Nation Victoria,Victorian Socialists,Australian Labor Party,Liberal,,
-,Total first preference votes,1053,710,753,4201,11216,561,9628,7124,2494,37740
-Ordinary votes,Bell Park,25,13,18,61,185,16,180,124,60,682
-Ordinary votes,Bell Park South,13,4,13,51,134,9,97,83,27,431
-Ordinary votes,Bisinella,15,15,26,142,304,23,223,189,42,979
+updated,2026-11-30T15:00:06,Socialist Alliance,Animal Justice Party,Family First,The Greens,One Nation Victoria,Victorian Socialists,Australian Labor Party,Liberal,,
+,Total first preference votes,1049,708,750,4202,11230,558,9632,7122,2526,37777
+Ordinary votes,Bell Park,25,13,18,61,182,16,178,124,65,682
+Ordinary votes,Bell Park South,13,4,13,50,134,9,97,84,27,431
+Ordinary votes,Bisinella,14,14,26,144,304,21,224,191,43,981
 Ordinary votes,Britannia,5,5,5,43,23,4,45,34,8,172
-Ordinary votes,Corio,34,24,19,146,307,15,340,112,145,1142
-Ordinary votes,Corio Central,24,13,7,55,127,6,144,34,40,450
-Ordinary votes,Geelong North,24,20,15,74,198,13,173,72,64,653
-Ordinary votes,Geelong West,4,3,3,19,26,3,11,22,7,98
-Ordinary votes,Hamlyn Banks,15,5,11,54,81,10,63,71,11,321
-Ordinary votes,Hamlyn Heights,27,15,18,173,194,20,181,150,44,822
+Ordinary votes,Corio,33,24,19,146,343,15,346,106,151,1183
+Ordinary votes,Corio Central,24,13,7,55,125,6,143,34,43,450
+Ordinary votes,Geelong North,24,20,14,74,194,13,173,72,69,653
+Ordinary votes,Geelong West,4,2,2,19,25,3,10,21,12,98
+Ordinary votes,Hamlyn Banks,14,5,11,54,81,10,63,71,11,320
+Ordinary votes,Hamlyn Heights,27,15,18,173,187,19,182,151,44,816
 Ordinary votes,Lara,59,28,33,217,570,35,380,288,109,1719
 Ordinary votes,Lara Central,16,19,27,139,364,15,262,212,76,1130
 Ordinary votes,Lara Lake,7,12,23,67,157,13,146,79,17,521
@@ -21,7 +21,7 @@ Ordinary votes,North Shore,27,24,20,86,150,11,138,61,59,576
 Ordinary votes,Rollins,28,12,34,159,284,22,229,202,76,1046
 Ordinary votes,St Helens,12,3,7,69,50,8,60,90,16,315
 Ordinary votes,West Lara,3,3,5,22,104,3,68,54,19,281
-Ordinary votes,Ordinary votes total,425,280,343,1799,3869,258,3293,2121,997,13385
+Ordinary votes,Ordinary votes total,422,278,341,1800,3888,255,3297,2118,1022,13421
 Early voting centres,Geelong - EVC 3,22,21,9,141,164,13,174,210,38,792
 Early voting centres,Lara - EVC 1,150,124,136,762,2820,95,1771,1838,345,8041
 Early voting centres,Lara - EVC 2,341,167,121,845,2846,86,2992,1550,835,9783
@@ -31,6 +31,6 @@ Early voting centres,Other early votes,0,0,0,0,0,0,0,0,0,0
 Early voting centres,Early votes total,591,367,337,2224,6669,270,5769,4476,1437,22140
 Declaration votes,Absent votes,0,0,0,0,0,0,0,0,0,0
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Postal votes,37,63,73,178,678,33,566,527,60,2215
+Declaration votes,Postal votes,36,63,72,178,673,33,566,528,67,2216
 Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,37,63,73,178,678,33,566,527,60,2215
+Declaration votes,Declaration votes total,36,63,72,178,673,33,566,528,67,2216
