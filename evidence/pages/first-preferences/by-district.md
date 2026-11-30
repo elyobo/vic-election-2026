@@ -18,18 +18,19 @@ select distinct replace(district, '''', '''''') as value, district as label from
 select distinct replace(party, '''', '''''') as value, party as label from vec.district_results order by 2
 ```
 
-<Dropdown name=district data={districts} value=value label=label title="District" defaultValue="%">
+<Dropdown name=district data={districts} value=value label=label title="District" defaultValue={new URLSearchParams(globalThis.location?.search).get('district') ?? '%'}>
     <DropdownOption value="%" valueLabel="All districts"/>
 </Dropdown>
-<Dropdown name=party data={parties} value=value label=label title="Party" defaultValue="%">
+<Dropdown name=party data={parties} value=value label=label title="Party" defaultValue={new URLSearchParams(globalThis.location?.search).get('party') ?? '%'}>
     <DropdownOption value="%" valueLabel="All parties"/>
 </Dropdown>
-<Dropdown name=show title="Show" defaultValue="all">
+<Dropdown name=show title="Show" defaultValue={new URLSearchParams(globalThis.location?.search).get('show') ?? 'all'}>
     <DropdownOption value="all" valueLabel="Every candidate"/>
     <DropdownOption value="lead" valueLabel="Leading candidate"/>
     <DropdownOption value="gain" valueLabel="Biggest gain"/>
     <DropdownOption value="loss" valueLabel="Biggest loss"/>
 </Dropdown>
+<UrlParams values={{ district: inputs.district.value, party: inputs.party.value, show: inputs.show.value }} defaults={{ district: '%', party: '%', show: 'all' }} />
 
 ```sql shares
 with base as (
