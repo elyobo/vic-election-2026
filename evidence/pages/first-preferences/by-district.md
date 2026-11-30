@@ -6,7 +6,7 @@ full_width: true
 
 {@partial "freshness.md"}
 
-Legislative Assembly first preferences: the VEC's published district totals, over every voting centre and vote type. The load checks that the centres add up to them. Share is of formal votes. Swing is the change in share, in percentage points, from the district's 2022 result (the boundaries haven't changed; parties by registered name, independents by name). Narracan's 2022 election was a supplementary one, so it has no 2022 comparison. The count is still going, and early and postal votes are counted later than election-day votes, so swings can shift as they come in. Counts reporting is the share of centres and vote types with any votes; some, such as "Other early votes", may stay at zero, so it may never reach 100%. "Leading candidate", "Biggest gain" and "Biggest loss" show one row per district: the candidate with the most votes there, or whose share rose or fell most among those with a 2022 comparison; the party filter then picks districts where that party leads, or gained or lost most. Narracan has no 2022 comparison, so it isn't listed for gains and losses.
+Legislative Assembly first preferences: the VEC's published district totals, over every voting centre and vote type. The load checks that the centres add up to them. Share is of formal votes. Swing is the change in share, in percentage points, from the district's 2022 result (the boundaries haven't changed; parties by registered name, independents by name). Narracan's 2022 election was a supplementary one, so it has no 2022 comparison. The count is still going, and early and postal votes are counted later than election-day votes, so swings can shift as they come in. Rank is the candidate's place by votes in the district. Counts reporting is the share of centres and vote types with any votes; some, such as "Other early votes", may stay at zero, so it may never reach 100%. "Leading candidate", "Biggest gain" and "Biggest loss" show one row per district: the candidate with the most votes there, or whose share rose or fell most among those with a 2022 comparison; the party filter then picks districts where that party leads, or gained or lost most. Narracan has no 2022 comparison, so it isn't listed for gains and losses.
 
 <!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes ("I'm Voting to Avoid the Fine"). -->
 
@@ -44,6 +44,7 @@ keyed as (
     select
         *,
         100 * (share - prior_share) as swing,
+        rank() over (partition by district order by votes desc) as ranking,
         case '${inputs.show.value}' when 'gain' then share - prior_share when 'loss' then prior_share - share else share end as key
     from base
 ),
@@ -55,6 +56,7 @@ select
     candidate,
     party,
     district,
+    ranking,
     votes,
     formal,
     venues_reporting / venues as reporting,
@@ -77,6 +79,7 @@ order by key desc
     <Column id=candidate />
     <Column id=party />
     <Column id=district />
+    <Column id=ranking title="Rank" />
     <Column id=votes fmt=num0 />
     <Column id=formal title="Formal votes" fmt=num0 />
     <Column id=reporting title="Counts reporting" fmt=pct0 />
