@@ -1,10 +1,10 @@
 section,venue,"KENNEDY, Michelle","MILNE, Ben","CARBINES, Anthony","LOPEZ RIOS, Oscar","HUTCHINSON, Wayne","CASONATO, Ren","CRAWLEY, Nina","BERGMAN, Dora",Informal votes,Total votes polled
-updated,2026-11-30T15:00:06,,Victorian Socialists,Australian Labor Party,Liberal,One Nation Victoria,Family First,The Greens,,,
-,Total first preference votes,2078,2010,7643,12620,3520,356,6542,176,1953,36898
-Ordinary votes,Banyule,83,86,309,362,89,5,272,4,53,1263
+updated,2026-11-30T16:45:06,,Victorian Socialists,Australian Labor Party,Liberal,One Nation Victoria,Family First,The Greens,,,
+,Total first preference votes,2077,2012,7653,12634,3529,356,6548,176,1958,36943
+Ordinary votes,Banyule,83,86,308,360,89,5,272,4,56,1263
 Ordinary votes,Eaglemont,53,69,203,217,84,14,211,7,92,950
 Ordinary votes,Fairy Hills,51,46,166,353,54,6,172,6,28,882
-Ordinary votes,Golf Links,56,36,132,166,48,7,139,0,18,602
+Ordinary votes,Golf Links,55,36,130,169,48,7,139,0,20,604
 Ordinary votes,Heidelberg,41,17,87,118,42,8,107,0,25,445
 Ordinary votes,Heidelberg West,58,86,209,348,133,22,244,16,88,1204
 Ordinary votes,Ivanhoe,127,109,316,492,113,14,339,5,53,1568
@@ -17,14 +17,14 @@ Ordinary votes,Rosanna,45,62,152,261,89,3,275,4,40,931
 Ordinary votes,Streeton,13,17,80,134,51,6,83,0,32,416
 Ordinary votes,Viewbank,75,41,235,346,135,15,206,3,81,1137
 Ordinary votes,Waiora,37,110,182,223,103,12,183,3,58,911
-Ordinary votes,Ordinary votes total,949,955,3082,4410,1340,159,3210,72,892,15069
+Ordinary votes,Ordinary votes total,948,955,3079,4411,1340,159,3210,72,897,15071
 Early voting centres,Ivanhoe - EVC 1,475,484,1751,3040,840,66,1301,32,345,8334
 Early voting centres,Ivanhoe - EVC 2,547,481,2094,3953,1042,91,1664,60,604,10536
 Early voting centres,Ivanhoe - MEVC,9,13,63,67,5,0,20,0,19,196
-Early voting centres,Other early votes,0,0,0,0,0,0,0,0,0,0
-Early voting centres,Early votes total,1031,978,3908,7060,1887,157,2985,92,968,19066
-Declaration votes,Absent votes,0,0,0,0,0,0,0,0,0,0
+Early voting centres,Other early votes,0,1,9,8,8,0,4,0,0,30
+Early voting centres,Early votes total,1031,979,3917,7068,1895,157,2989,92,968,19096
+Declaration votes,Absent votes,0,1,4,5,1,0,2,0,0,13
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0,0
 Declaration votes,Postal votes,98,77,653,1150,293,40,347,12,93,2763
 Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,98,77,653,1150,293,40,347,12,93,2763
+Declaration votes,Declaration votes total,98,78,657,1155,294,40,349,12,93,2776
