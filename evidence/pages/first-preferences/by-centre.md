@@ -6,7 +6,7 @@ full_width: true
 
 {@partial "freshness.md"}
 
-Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Swing is the change in share, in percentage points, from the 2022 election at the same place: election-day centres in the same building as a 2022 one, else with the same name (within 1 km), else the nearest within 300 m, with each 2022 centre matched at most once, and declaration votes by type; parties by registered name, independents by name. Pick a candidate, or search the table. "Biggest gain" and "Biggest loss" show one row per voting centre: the candidate whose share rose or fell most there, among those with a 2022 comparison; the party and candidate filters then pick centres where that party or candidate gained or lost most. Centres with no 2022 comparison (early voting centres, Narracan, and those under the minimum formal votes) aren't listed.
+Legislative Assembly first preferences from the VEC. Share is of formal votes (total minus informal), as the VEC reports it. Section subtotals are excluded. Swing is the change in share, in percentage points, from the 2022 election at the same place: election-day centres in the same building as a 2022 one, else with the same name (within 1 km), else the nearest within 300 m, with each 2022 centre matched at most once, and declaration votes by type; parties by registered name, independents by name. Pick a candidate, or search the table. "Leading candidate", "Biggest gain" and "Biggest loss" show one row per voting centre: the candidate with the most votes there, or whose share rose or fell most among those with a 2022 comparison; the party and candidate filters then pick centres where that party or candidate leads, or gained or lost most. For gains and losses, centres with no 2022 comparison (early voting centres, Narracan, and those under the minimum formal votes) aren't listed.
 
 <!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes (O'BRIEN, "I'm Voting to Avoid the Fine"). -->
 
@@ -42,10 +42,11 @@ select distinct replace(section, '''', '''''') as value, section as label from v
 <Dropdown name=section data={sections} value=value label=label title="Vote type" defaultValue="%">
     <DropdownOption value="%" valueLabel="All vote types"/>
 </Dropdown>
-<Dropdown name=show title="Show" defaultValue="0">
-    <DropdownOption value="0" valueLabel="Every candidate"/>
-    <DropdownOption value="1" valueLabel="Biggest gain"/>
-    <DropdownOption value="-1" valueLabel="Biggest loss"/>
+<Dropdown name=show title="Show" defaultValue="all">
+    <DropdownOption value="all" valueLabel="Every candidate"/>
+    <DropdownOption value="lead" valueLabel="Leading candidate"/>
+    <DropdownOption value="gain" valueLabel="Biggest gain"/>
+    <DropdownOption value="loss" valueLabel="Biggest loss"/>
 </Dropdown>
 <Slider name=min_formal title="Minimum formal votes" min=0 max=2000 step=50 defaultValue=0 />
 
@@ -62,14 +63,18 @@ with base as (
         and formal > 0
         and formal >= ${inputs.min_formal}
 ),
--- Ranked before the party and candidate filters, so those pick centres where that party or candidate gained or lost most.
--- show is 0 (every candidate), 1 (biggest gain) or -1 (biggest loss); multiplying the swing by it makes the wanted one sort first.
-ranked as (
+-- Ranked before the party and candidate filters, so those pick centres where that party or candidate leads, or gained or lost most.
+-- key sorts the wanted candidate first; for gain or loss it's null without a 2022 comparison.
+keyed as (
     select
         *,
         100 * (share - prior_share) as swing,
-        row_number() over (partition by district, section, venue order by ${inputs.show.value} * (share - prior_share) desc nulls last, votes desc) as place
+        case '${inputs.show.value}' when 'gain' then share - prior_share when 'loss' then prior_share - share else share end as key
     from base
+),
+ranked as (
+    select *, row_number() over (partition by district, section, venue order by key desc nulls last, votes desc) as place
+    from keyed
 )
 select
     candidate,
@@ -92,8 +97,8 @@ select
 from ranked
 where candidate like '${inputs.candidate.value}'
     and party like '${inputs.party.value}'
-    and (${inputs.show.value} = 0 or (place = 1 and ${inputs.show.value} * swing > 0))
-order by case when ${inputs.show.value} = 0 then share else ${inputs.show.value} * swing end desc
+    and ('${inputs.show.value}' = 'all' or (place = 1 and key > 0))
+order by key desc
 ```
 
 <DataTable data={shares} search=true rows=50>
