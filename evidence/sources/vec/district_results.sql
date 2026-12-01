@@ -1,7 +1,9 @@
 -- One row per candidate per district, from the page's district total row (load's check ties it to the centre rows).
+-- slug: the district's page under /districts/.
 -- prior_*: the district's 2022 votes for the same party or independent (null if they didn't stand, or the district has no 2022 results).
 select
     d.name as district,
+    lower(replace(d.name, ' ', '-')) as slug,
     c.name as candidate,
     coalesce(c.party, 'Independent') as party,
     c.colour,

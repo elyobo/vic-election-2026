@@ -1,11 +1,11 @@
 ---
-title: Swing scatter
+title: Swings
 full_width: true
 ---
 
 {@partial "freshness.md"}
 
-Each point is a candidate's swing since 2022, in percentage points of formal votes, at one election-day voting centre or across one district (every vote type). Against their party's 2022 share, a party that lost the same proportion everywhere falls on a line through the origin: it loses more points where it started higher, so look for points off that line. Against another party's 2026 share, points show whether a party gained or lost where that party polled well; where it didn't stand, its share counts as 0. Only candidates with a 2022 comparison are shown (see [first preferences by voting centre](/first-preferences/by-centre/) for how centres are matched); centres with under 200 formal votes in either year are left out, as small counts give wild swings. The count is still going, and early and postal votes are counted later than election-day votes, so district swings can shift as they come in. Independents can't be chosen for the x axis, as they aren't one party.
+Each point is a candidate's swing since 2022, in percentage points of formal votes, at one election-day voting centre or across one district (every vote type). Against their party's 2022 share, a party that lost the same proportion everywhere falls on a line through the origin: it loses more points where it started higher, so look for points off that line. Against another party's 2026 share, points show whether a party gained or lost where that party polled well; where it didn't stand, its share counts as 0. Only candidates with a 2022 comparison are shown (see [first preferences](/statewide/first-preferences/) for how centres are matched); centres with under 200 formal votes in either year are left out, as small counts give wild swings. The count is still going, and early and postal votes are counted later than election-day votes, so district swings can shift as they come in. Independents can't be chosen for the x axis, as they aren't one party.
 
 <!-- Dropdowns put their value into the SQL below unescaped, so each value doubles its apostrophes ("I'm Voting to Avoid the Fine"). Party and District list only what has a 2022 comparison, so no choice gives an empty chart. -->
 

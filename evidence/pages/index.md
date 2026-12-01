@@ -7,12 +7,12 @@ full_width: true
 
 Legislative Assembly first preferences from the Victorian Electoral Commission's results by voting centre, with swings since 2022.
 
-- [First preferences by district](/first-preferences/by-district/): each district's totals over every vote type, with the swing from its 2022 result, or each district's leading candidate or biggest gain or loss.
-- [First preferences by voting centre](/first-preferences/by-centre/): the same for each voting centre and vote type, filterable by district, party, candidate and vote type.
-- [Results map](/map/): election-day voting centre catchments or whole districts, shaded by leading party, a party's share or swing, or the biggest gain or loss.
-- [Strongholds](/strongholds/): every candidate's share by district or election-day voting centre, alphabetically or by a party's best first.
-- [Swing scatter](/swing/): each candidate's swing by voting centre or district, against their party's 2022 share or another party's 2026 share.
-- [Data quality](/quality/): the checks every load passes, and counts worth a second look.
+- [Districts](/districts/): one page per district with its results, map, competition, swing and voting centres.
+- Statewide:
+  - [Competition](/statewide/competition/): every candidate's share by district or election-day voting centre, alphabetically or by a party's best first.
+  - [First preferences](/statewide/first-preferences/): each candidate's votes, share and swing from 2022 by district or by voting centre and vote type, or each one's leading candidate or biggest gain or loss.
+  - [Maps](/statewide/map/): election-day voting centre catchments or whole districts, shaded by leading party, a party's share or swing, or the biggest gain or loss.
+  - [Swings](/statewide/swing/): each candidate's swing by voting centre or district, against their party's 2022 share or another party's 2026 share.
 
 <!-- Links are root-absolute: Evidence prefixes the base path to every markdown href, relative ones included. -->
 
