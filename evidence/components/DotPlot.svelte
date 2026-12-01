@@ -1,16 +1,17 @@
 <!--
-	One row per place, a dot per candidate at their share, for the 100 places where `party` polled best, best first, or the first 100 alphabetically if `party` is '%'.
-	data: rows of place, candidate, party, colour, share.
+	One row per place, a dot per candidate at their share, for the 100 places in `district` where `party` polled best, best first, or the first 100 alphabetically if `party` is '%'; '%' for `district` is all.
+	data: rows of place, district, candidate, party, colour, share.
 -->
 <script>
 	import { ECharts } from '@evidence-dev/core-components';
 
 	export let data;
 	export let party;
+	export let district = '%';
 
 	const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-	$: rows = data.filter((r) => r.place != null);
+	$: rows = data.filter((r) => r.place != null && (district === '%' || r.district === district));
 	$: places = (party === '%'
 		? [...new Set(rows.map((r) => r.place))].sort((a, b) => a.localeCompare(b))
 		: [...new Set(rows.filter((r) => r.party === party).sort((a, b) => b.share - a.share).map((r) => r.place))]
