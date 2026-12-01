@@ -6,13 +6,14 @@
 	export let data;
 
 	// The sidebar's own highlight compares the path without the base path, so it never matches under deployment.basePath.
-	$: current = $page.url.pathname.replace(/\/$/, '');
+	// District pages aren't in the sidebar, so they highlight Districts.
+	$: current = $page.url.pathname.replace(/\/$/, '').replace(/(\/districts)\/.+/, '$1');
 </script>
-
-<svelte:head>
-	{@html `<style>:is(aside, #mobileScrollable) a:is([href="${current}"], [href="${current}/"]) { color: var(--primary) !important; }</style>`}
-</svelte:head>
 
 <EvidenceDefaultLayout {data}>
 	<slot slot="content" />
 </EvidenceDefaultLayout>
+
+<svelte:head>
+	{@html `<style>:is(aside, #mobileScrollable) a:is([href="${current}"], [href="${current}/"]) { color: var(--primary) !important; }</style>`}
+</svelte:head>

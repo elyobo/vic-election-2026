@@ -56,6 +56,7 @@ select
     candidate,
     party,
     district,
+    '/districts/' || slug || '/' as link,
     ranking,
     votes,
     formal,
@@ -75,7 +76,7 @@ where party like '${inputs.party.value}'
 order by key desc
 ```
 
-<DataTable data={shares} search=true rows=50>
+<DataTable data={shares} search=true rows=50 link=link>
     <Column id=candidate />
     <Column id=party />
     <Column id=district />
