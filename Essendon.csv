@@ -1,11 +1,11 @@
 section,venue,"BARNES, John","ADAMS, Ava","LE DEUX, Tommy","MOHAMUD, Anab","THEODOSIS, Kat","WILLIAMS, James","YILDIZ, Oscar","KEDEM, Michal",Informal votes,Total votes polled
-updated,2026-12-01T13:15:05,One Nation Victoria,,Liberal,,Australian Labor Party,The Greens,,Victorian Socialists,,
-,Total first preference votes,4231,1872,10867,163,6758,5759,3523,2876,1892,37941
+updated,2026-12-01T17:45:06,One Nation Victoria,,Liberal,,Australian Labor Party,The Greens,,Victorian Socialists,,
+,Total first preference votes,4361,1924,11161,166,6875,5945,3611,2929,1939,38911
 Ordinary votes,Ascot Vale Central,107,46,339,5,234,240,93,109,62,1235
-Ordinary votes,Ascot Vale East,93,55,201,5,298,210,103,157,48,1170
-Ordinary votes,Ascot Vale West,69,24,111,5,104,156,68,76,35,648
+Ordinary votes,Ascot Vale East,91,55,200,5,249,260,102,157,51,1170
+Ordinary votes,Ascot Vale West,69,24,109,5,104,156,68,75,38,648
 Ordinary votes,Buckley Park,40,14,92,0,50,43,21,15,32,307
-Ordinary votes,Essendon North,163,59,346,2,221,185,133,50,81,1240
+Ordinary votes,Essendon North,163,59,341,2,220,185,132,50,88,1240
 Ordinary votes,Essendon West,89,47,261,1,128,71,79,29,32,737
 Ordinary votes,Flemington,56,50,157,18,236,333,53,214,60,1177
 Ordinary votes,Glenbervie,205,195,470,2,306,288,195,134,84,1879
@@ -16,7 +16,7 @@ Ordinary votes,Moonee Ponds West,107,64,348,1,312,277,98,128,69,1404
 Ordinary votes,Newmarket,31,25,51,12,188,109,39,64,49,568
 Ordinary votes,Strathmore,85,40,227,3,99,91,90,43,33,711
 Ordinary votes,Strathmore North,88,29,143,1,74,64,86,23,40,548
-Ordinary votes,Ordinary votes total,1323,835,3497,60,2660,2505,1272,1251,737,14140
+Ordinary votes,Ordinary votes total,1321,835,3489,60,2610,2555,1270,1250,750,14140
 Early voting centres,Essendon - EVC 1,859,454,2524,72,2094,2039,850,1168,533,10593
 Early voting centres,Essendon - EVC 2,1412,390,3157,7,1150,738,991,296,431,8572
 Early voting centres,Niddrie - EVC 2,50,14,83,2,35,19,24,9,25,261
@@ -25,6 +25,6 @@ Early voting centres,Other early votes,5,1,8,0,7,2,1,0,0,24
 Early voting centres,Early votes total,2354,869,5835,85,3335,2832,1883,1484,1025,19702
 Declaration votes,Absent votes,4,1,2,0,2,6,0,1,0,16
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Postal votes,550,167,1533,18,761,416,368,140,130,4083
+Declaration votes,Postal votes,682,219,1835,21,928,552,458,194,164,5053
 Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,554,168,1535,18,763,422,368,141,130,4099
+Declaration votes,Declaration votes total,686,220,1837,21,930,558,458,195,164,5069

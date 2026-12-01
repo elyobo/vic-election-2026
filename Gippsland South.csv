@@ -1,14 +1,14 @@
 section,venue,BARRY,"McAULIFFE, Jessica","O'BRIEN, Danny","SCHUHMANN, Phillip","EVANS, Zave","McGENNISKEN, Lachie","WILKIE, Bianca",Informal votes,Total votes polled
-updated,2026-12-01T13:15:07,"MACAULAY, Amy",Animal Justice Party,The Nationals,,The Greens,Victorian Socialists,One Nation Victoria,,
-,Total first preference votes,3887,737,15024,375,3693,571,12728,2084,39099
+updated,2026-12-01T17:45:07,"MACAULAY, Amy",Animal Justice Party,The Nationals,,The Greens,Victorian Socialists,One Nation Victoria,,
+,Total first preference votes,3883,737,15022,375,3694,569,12721,2109,39110
 Ordinary votes,Alberton,46,11,166,8,27,3,246,31,538
 Ordinary votes,Arawata,11,1,86,5,16,4,62,4,189
 Ordinary votes,Bena,40,8,172,4,30,7,120,19,400
-Ordinary votes,Boolarra,74,12,140,10,69,4,186,39,534
+Ordinary votes,Boolarra,74,12,138,10,69,4,186,40,533
 Ordinary votes,Cowwarr,9,2,67,0,11,3,74,13,179
 Ordinary votes,Devon North,17,4,124,0,17,4,116,11,293
-Ordinary votes,Dumbalk,28,2,134,4,30,2,113,17,330
-Ordinary votes,Fish Creek,41,4,129,2,130,12,80,31,429
+Ordinary votes,Dumbalk,28,2,135,4,30,2,112,17,330
+Ordinary votes,Fish Creek,39,4,129,2,128,11,82,36,431
 Ordinary votes,Foster,144,13,421,11,177,17,184,62,1029
 Ordinary votes,Golden Beach,25,6,67,2,21,6,101,17,245
 Ordinary votes,Gormandale,12,1,101,1,11,2,168,25,321
@@ -17,7 +17,7 @@ Ordinary votes,Korumburra,156,47,466,11,154,35,457,77,1403
 Ordinary votes,Leongatha,44,21,169,6,53,7,157,31,488
 Ordinary votes,Leongatha East,75,7,215,3,78,7,148,28,561
 Ordinary votes,Leongatha North,38,7,152,8,31,5,152,15,408
-Ordinary votes,Leongatha South,16,4,140,0,26,5,82,10,283
+Ordinary votes,Leongatha South,16,4,139,0,27,4,81,12,283
 Ordinary votes,Loch Sport,48,6,127,5,31,4,205,42,468
 Ordinary votes,Meeniyan,40,8,207,8,64,13,122,21,483
 Ordinary votes,Mirboo North,120,19,329,14,134,18,302,65,1001
@@ -28,9 +28,9 @@ Ordinary votes,Rosedale Central,42,11,239,4,46,10,371,54,777
 Ordinary votes,Sale,102,14,357,13,105,22,311,66,990
 Ordinary votes,Sale Central,56,19,192,11,54,16,236,51,635
 Ordinary votes,Sale East,77,9,251,6,90,8,170,32,643
-Ordinary votes,Sale North,42,7,118,3,40,6,102,23,341
+Ordinary votes,Sale North,42,7,116,3,40,6,101,26,341
 Ordinary votes,Sandy Point,15,2,54,1,35,2,18,2,129
-Ordinary votes,Seaspray,15,4,51,4,20,4,79,1,178
+Ordinary votes,Seaspray,15,4,50,4,20,4,79,2,178
 Ordinary votes,Staceys Bridge,8,1,57,1,3,1,44,4,119
 Ordinary votes,Tarwin Lower,78,20,166,7,91,16,141,52,571
 Ordinary votes,Toongabbie,23,6,123,3,13,6,246,31,451
@@ -42,12 +42,12 @@ Ordinary votes,Yanakie,24,4,56,3,23,4,38,12,164
 Ordinary votes,Yarram,62,10,298,3,44,7,296,65,785
 Ordinary votes,Yarram Central,27,2,114,4,32,7,76,21,283
 Ordinary votes,Yinnar,81,10,170,2,65,11,231,20,590
-Ordinary votes,Ordinary votes total,1877,356,6587,195,2029,317,6598,1189,19148
+Ordinary votes,Ordinary votes total,1875,356,6582,195,2028,315,6597,1201,19149
 Early voting centres,Gippsland South - EVC 1,760,130,3008,83,722,97,2142,307,7249
-Early voting centres,Gippsland South - EVC 2,906,159,4225,64,709,121,3141,479,9804
+Early voting centres,Gippsland South - EVC 2,904,159,4228,64,711,121,3135,492,9814
 Early voting centres,Gippsland South - MEVC,34,7,111,4,13,2,55,41,267
 Early voting centres,Other early votes,4,1,13,0,3,1,8,1,31
-Early voting centres,Early votes total,1704,297,7357,151,1447,221,5346,828,17351
+Early voting centres,Early votes total,1702,297,7360,151,1449,221,5340,841,17361
 Declaration votes,Absent votes,1,1,4,0,1,0,3,0,10
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0
 Declaration votes,Postal votes,305,83,1076,29,216,33,781,67,2590
