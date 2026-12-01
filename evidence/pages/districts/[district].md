@@ -15,7 +15,7 @@ join vec.district_quality q on q.district = r.district
 
 <DocumentTitle title={info[0]?.district} />
 
-Legislative Assembly first preferences for one district. Share is of formal votes; swing is the change in share, in percentage points, since 2022 (parties by registered name, independents by name). See [first preferences by district](/first-preferences/by-district/) for how the totals and swings are worked out, and [every district](/districts/).
+Legislative Assembly first preferences for one district. Share is of formal votes; swing is the change in share, in percentage points, since 2022 (parties by registered name, independents by name). See [first preferences](/statewide/first-preferences/) for how the totals and swings are worked out, and [every district](/districts/).
 
 <BigValue data={info} value=formal title="Formal votes counted" fmt=num0 />
 <BigValue data={info} value=informal_rate title="Informal" fmt=pct1 />
@@ -48,7 +48,7 @@ order by votes desc
 
 ## Map
 
-Each election-day voting centre's catchment: the part of the district closer to it than to any other centre (see the [results map](/map/)). Shaded by the leading candidate's party, or the chosen party's share or, with "Swing", its change in share since 2022; "Biggest gain" and "Biggest loss" shade by the party whose share rose or fell most.
+Each election-day voting centre's catchment: the part of the district closer to it than to any other centre (see the [maps](/statewide/map/)). Shaded by the leading candidate's party, or the chosen party's share or, with "Swing", its change in share since 2022; "Biggest gain" and "Biggest loss" shade by the party whose share rose or fell most.
 
 ```sql election_day
 select district, venue, candidate, party, colour, votes, formal, prior_venue, prior_formal, prior_votes
@@ -73,7 +73,7 @@ where section = 'Ordinary votes' and district in (select district from ${info})
 
 ## Competition
 
-Every candidate's share or vote count at each election-day voting centre with at least 200 formal votes, alphabetically, or best first for the party chosen under "Best for" (see [competition](/competition/)).
+Every candidate's share or vote count at each election-day voting centre with at least 200 formal votes, alphabetically, or best first for the party chosen under "Best for" (see [competition](/statewide/competition/)).
 
 ```sql centres
 select venue as place, district, candidate, party, colour, votes, 100 * votes / formal as share
@@ -93,7 +93,7 @@ where formal >= 200
 
 ## Swing
 
-Each point is a candidate's swing since 2022, in percentage points of formal votes, at one election-day voting centre, against their party's 2022 share or another party's 2026 share (see the [swing scatter](/swing/) for how to read it). Only candidates with a 2022 comparison are shown, at centres with at least 200 formal votes in both years.
+Each point is a candidate's swing since 2022, in percentage points of formal votes, at one election-day voting centre, against their party's 2022 share or another party's 2026 share (see the [swings](/statewide/swing/) for how to read it). Only candidates with a 2022 comparison are shown, at centres with at least 200 formal votes in both years.
 
 <!-- The X axis value goes into the SQL below unescaped, so it doubles its apostrophes ("I'm Voting to Avoid the Fine"). -->
 

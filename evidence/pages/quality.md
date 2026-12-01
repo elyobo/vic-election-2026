@@ -1,5 +1,6 @@
 ---
 title: Data quality
+sidebar_link: false
 full_width: true
 ---
 
