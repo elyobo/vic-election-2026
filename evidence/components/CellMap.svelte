@@ -1,7 +1,7 @@
 <!--
 	Election-day voting centres as Voronoi cells (static/cells.geojson, from seeds/cells.py), with level="point" as dots
-	at their locations sized by formal votes, or with level="district" as districts (static/districts.geojson, from seeds/districts.py).
-	District boundaries are outlined over every level.
+	sized by formal votes (static/points.geojson, from seeds/points.py), or with level="district" as districts
+	(static/districts.geojson, from seeds/districts.py). District boundaries are outlined at every level.
 	Shades each area by the winning candidate's party colour, or by one party's share (or swing since 2022) when
 	`party` is set; intensity follows share, as in the results table. `party` '+' or '-' shades by the party colour of
 	the candidate who gained or lost most since 2022, intensity following the swing.
@@ -25,7 +25,7 @@
 	export let swing = false;
 	export let height = 640;
 
-	let el, L, map, layer, outline;
+	let el, L, map, layer, outline, outlinePane;
 	// file → its FeatureCollection; undefined while loading, null if it failed.
 	let areas = {};
 	let dark = false;
@@ -75,7 +75,11 @@
 			full.addTo(map);
 		}
 		el.addEventListener('fullscreenchange', () => map.invalidateSize());
-		map.on('zoomend', () => view.points && layer?.eachLayer((l) => l.setRadius(l.base * grow())));
+		map.on('zoomend', () => layer?.eachLayer((l) => l.options.base && l.setRadius(l.options.base * grow())));
+		// Its own pane, so its own canvas: stacked over areas or under points by z-index (the overlay pane is 400), and
+		// letting hovers through to the areas.
+		outlinePane = map.createPane('outline');
+		outlinePane.style.pointerEvents = 'none';
 	}
 
 	// Each file loads the first time it's needed.
@@ -91,9 +95,7 @@
 			areas[file] = null;
 		}
 	}
-	const CELLS = '/cells.geojson';
 	const DISTRICTS = '/districts.geojson';
-	$: cells = areas[CELLS];
 
 	$: load(data, (r) => (rows = r), () => data);
 	$: load(districtData, (r) => (districtRows = r), () => districtData);
@@ -112,21 +114,33 @@
 		return m;
 	}, {});
 	// What differs between levels. groups: an area's results, one list of candidate rows per centre (or the district's own).
+	$: centre = {
+		file: '/cells.geojson',
+		listsCentres: true,
+		unmappedWhy: 'with no location, or outside the district and nearest to none of it',
+		groups: (f) => f.properties.venues.map((v) => byVenue[`${f.properties.district}|${v}`] ?? []),
+		head: (f) => `<b>${esc(f.properties.venues.join(', '))}</b><br>${esc(f.properties.district)}`,
+		priorAt: (sum) => ` at ${esc(sum.priorVenues.join(', '))}`,
+		noPrior: 'no 2022 centre matched',
+		hatchNote: 'Hatched: no 2022 centre matched, so no swing (each 2022 centre matches at most one; see First preferences by voting centre)',
+		swingWhere: 'where the centre matches a 2022 one and',
+		failed: "The map's voting centre areas didn't load; try reloading the page."
+	};
 	$: views = {
-		centre: {
-			file: CELLS,
-			listsCentres: true,
-			groups: (f) => f.properties.venues.map((v) => byVenue[`${f.properties.district}|${v}`] ?? []),
-			head: (f) => `<b>${esc(f.properties.venues.join(', '))}</b><br>${esc(f.properties.district)}`,
-			priorAt: (sum) => ` at ${esc(sum.priorVenues.join(', '))}`,
-			noPrior: 'no 2022 centre matched',
-			hatchNote: 'Hatched: no 2022 centre matched, so no swing (each 2022 centre matches at most one; see First preferences by voting centre)',
-			swingWhere: 'where the centre matches a 2022 one and',
-			failed: "The map's voting centre areas didn't load; try reloading the page."
+		centre,
+		point: {
+			...centre,
+			file: '/points.geojson',
+			points: true,
+			unmappedWhy: 'with no location',
+			stroke: { color: ink, weight: 1 },
+			failed: "The map's voting centre points didn't load; try reloading the page."
 		},
 		district: {
 			file: DISTRICTS,
 			listsCentres: false,
+			// The outline draws the boundaries.
+			stroke: { stroke: false },
 			groups: (f) => [byDistrict[f.properties.district] ?? []],
 			head: (f, sum) => `<b>${esc(f.properties.district)}</b>${sum.reporting ? `<br>${sum.reporting}` : ''}`,
 			priorAt: () => '',
@@ -136,7 +150,6 @@
 			failed: "The map's district outlines didn't load; try reloading the page."
 		}
 	};
-	$: views.point = { ...views.centre, points: true };
 	$: view = views[level] ?? views.centre;
 
 	// Dots keep their pixel size until zoom 14, then their ground size, so close in they don't shrink against the streets.
@@ -145,6 +158,7 @@
 	// Fills need more weight over the dark basemap to read as strongly as over the light one.
 	$: maxFill = (maxOpacity ?? 100) / 100;
 	$: minFill = Math.min(dark ? 0.25 : 0.1, maxFill);
+	$: ink = dark ? '#eee' : '#111';
 	const opacity = (s) =>
 		minFill +
 		(maxFill - minFill) * (intensity ? Math.min(Math.max((s - range.lo) / (range.hi - range.lo || 1), 0), 1) : 1);
@@ -251,26 +265,26 @@
 	// Reactive, so the statements using it re-run when the district changes.
 	$: shown = (d) => district === '%' || d === district;
 	const votes = (n) => `${n.toLocaleString()} formal vote${n === 1 ? '' : 's'}`;
-	// Centres in the results with no cell: not geolocated, outside the district and nearest to none of it, or new since
-	// cells.geojson was generated.
-	$: mapped = new Set(cells?.features.flatMap((f) => f.properties.venues.map((v) => `${f.properties.district}|${v}`)));
-	$: unmapped = cells
+	// Centres in the results with no cell or point: not geolocated, (for cells) outside the district and nearest to none
+	// of it, or new since the file was generated.
+	$: located = view.listsCentres ? areas[view.file] : null;
+	$: mapped = new Set(located?.features.flatMap((f) => f.properties.venues.map((v) => `${f.properties.district}|${v}`)));
+	$: unmapped = located
 		? Object.entries(byVenue)
 				.filter(([k, rs]) => !mapped.has(k) && shown(rs[0].district))
 				.map(([, rs]) => ({ name: rs[0].venue, district: rs[0].district, formal: rs[0].formal ?? 0 }))
 				.sort((a, b) => b.formal - a.formal)
 		: [];
-	$: approximate = (cells?.features ?? [])
+	$: approximate = (located?.features ?? [])
 		.filter((f) => ['street', 'locality'].includes(f.properties.precision) && shown(f.properties.district))
 		.map((f) => ({
 			name: f.properties.venues.join(', '),
 			district: f.properties.district,
 			precision: f.properties.precision,
-			formal: views.centre.groups(f).reduce((t, rs) => t + (rs[0]?.formal ?? 0), 0)
+			formal: centre.groups(f).reduce((t, rs) => t + (rs[0]?.formal ?? 0), 0)
 		}))
 		.sort((a, b) => b.formal - a.formal);
 
-	let shownDistrict;
 	let range = { lo: 0.2, hi: 0.6 };
 	let swatch = '#888';
 	let comparable = true;
@@ -280,17 +294,30 @@
 	$: ranking = { '+': 1, '-': -1 }[party] ?? 0;
 	// Ranking compares with 2022 too.
 	$: swinging = !!ranking || (swing && party !== '%');
-	$: if (map && areas[view.file] === null) layer?.remove();
-	$: if (map && areas[view.file] && areas[DISTRICTS] !== undefined)
-		draw(view, party, district, leadsOnly, intensity, minFill, maxFill, swinging, ranking, dark);
+	// Not `shown`: the statements using this may run before it updates.
+	const inDistrict = (f) => district === '%' || f.properties.district === district;
+	$: if (outlinePane) outlinePane.style.zIndex = view.points ? 350 : 450;
+	// Before draw, so a new district's fit includes its outline.
+	$: if (map && areas[DISTRICTS] !== undefined) drawOutline(district, ink);
+	function drawOutline() {
+		outline?.remove();
+		outline =
+			areas[DISTRICTS] &&
+			L.geoJSON(
+				{ type: 'FeatureCollection', features: areas[DISTRICTS].features.filter(inDistrict) },
+				{ pane: 'outline', style: { color: ink, weight: 1.5, fill: false }, interactive: false }
+			).addTo(map);
+		if (outline && district === fitted.district && !fitted.outline) fit();
+	}
+	$: if (map && areas[view.file] === null) {
+		layer?.remove();
+		layer = null;
+	}
+	$: if (map && areas[view.file]) draw(view, party, district, leadsOnly, intensity, minFill, maxFill, swinging, ranking);
 	function draw() {
 		layer?.remove();
-		outline?.remove();
-		// Not `shown`: this statement may run before it updates.
-		const inDistrict = (f) => district === '%' || f.properties.district === district;
 		const features = areas[view.file].features.filter(inDistrict);
-		// Keyed by properties, which a cell shares with its point.
-		const sums = new Map(features.map((f) => [f.properties, summarise(f)]));
+		const sums = new Map(features.map((f) => [f, summarise(f)]));
 		// One party's share varies over a narrow band, so its shading spans the shown cells' range; winners use a fixed one.
 		const counted = [...sums.values()].filter((s) => s.formal);
 		const shades = counted.map(shade).filter(Boolean);
@@ -307,40 +334,38 @@
 						{ lo: 0, hi: ss.toSorted((a, b) => a - b)[Math.floor(0.95 * (ss.length - 1))] }
 					: { lo: Math.min(...ss), hi: Math.max(...ss) };
 		swatch = party === '%' || ranking ? '#888' : (shades.find((sh) => sh.s != null)?.colour ?? '#888');
-		// Canvas paints in the order layers are added: outlines over areas, but under points.
-		outline = areas[DISTRICTS] && L.geoJSON(
-			{ type: 'FeatureCollection', features: areas[DISTRICTS].features.filter(inDistrict) },
-			{ style: { color: dark ? '#eee' : '#111', weight: 1.5, fill: false }, interactive: false }
-		);
-		if (view.points) outline?.addTo(map);
 		// Dot area in proportion to formal votes, the largest shown at radius 12.
 		const most = Math.max(1, ...counted.map((sum) => sum.formal));
-		const radius = (f) => Math.max(2, 12 * Math.sqrt(sums.get(f.properties).formal / most));
+		const radius = (f) => Math.max(2, 12 * Math.sqrt(sums.get(f).formal / most));
 		// Largest first, so a centre reporting in several districts shows each dot, smaller ones on top to hover.
-		const drawn = view.points
-			? features
-					.map((f) => ({ ...f, geometry: { type: 'Point', coordinates: f.properties.point } }))
-					.sort((a, b) => radius(b) - radius(a))
-			: features;
-		// A dot's tooltip covers every district reporting at its location, the hovered one first: similar sizes hide each other.
-		const at = Map.groupBy(view.points ? features : [], (f) => f.properties.point.join());
-		const tips = (f) =>
-			[f, ...(at.get(f.properties.point?.join())?.filter((g) => g.properties !== f.properties) ?? [])]
-				.map((g) => tooltip(g, sums.get(g.properties)))
-				.join('<hr class="my-1">');
+		if (view.points) features.sort((a, b) => sums.get(b).formal - sums.get(a).formal);
+		let tips = (f) => tooltip(f, sums.get(f));
+		if (view.points) {
+			// A dot's tooltip covers every district reporting at its location, the hovered one first: similar sizes hide each other.
+			const at = features.reduce((m, f) => ((m[f.geometry.coordinates.join()] ??= []).push(f), m), {});
+			tips = (f) =>
+				[f, ...at[f.geometry.coordinates.join()].filter((g) => g !== f)]
+					.map((g) => tooltip(g, sums.get(g)))
+					.join('<hr class="my-1">');
+		}
 		layer = L.geoJSON(
-			{ type: 'FeatureCollection', features: drawn },
+			{ type: 'FeatureCollection', features },
 			{
-				style: (f) => ({ ...style(sums.get(f.properties)), ...(view.points && { color: dark ? '#eee' : '#111', weight: 1 }) }),
-				pointToLayer: (f, ll) => Object.assign(L.circleMarker(ll, { radius: radius(f) * grow() }), { base: radius(f) }),
+				style: (f) => ({ ...style(sums.get(f)), ...view.stroke }),
+				pointToLayer: (f, ll) => L.circleMarker(ll, { radius: radius(f) * grow(), base: radius(f) }),
 				onEachFeature: (f, l) => l.bindTooltip(() => tips(f), { sticky: true })
 			}
 		).addTo(map);
-		if (!view.points) outline?.addTo(map);
-		if (district !== shownDistrict && features.length) {
-			map.fitBounds((outline ?? layer).getBounds());
-			shownDistrict = district;
-		}
+		if (district !== fitted.district) fit();
+	}
+	// Fits each new district once, and again if its outline arrives after its areas.
+	let fitted = {};
+	function fit() {
+		if (!layer?.getLayers().length) return;
+		const bounds = layer.getBounds();
+		if (outline) bounds.extend(outline.getBounds());
+		map.fitBounds(bounds);
+		fitted = { district, outline: !!outline };
 	}
 </script>
 
@@ -395,13 +420,12 @@
 
 {#if areas[view.file] === null}
 	<p class="text-sm mb-4">{view.failed}</p>
-{:else if cells && view.listsCentres}
+{:else if located}
 	<div class="text-sm mb-4">
 		{#if unmapped.length}
 			<details>
 				<summary>
-					Not mapped: {unmapped.length} centre{unmapped.length === 1 ? '' : 's'} with no location, or outside the district
-					and nearest to none of it,
+					Not mapped: {unmapped.length} centre{unmapped.length === 1 ? '' : 's'} {view.unmappedWhy},
 					{votes(unmapped.reduce((t, c) => t + c.formal, 0))}
 				</summary>
 				<ul class="list-disc ml-6">
