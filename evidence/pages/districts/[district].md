@@ -48,7 +48,7 @@ order by votes desc
 
 ## Map
 
-Each election-day voting centre's catchment: the part of the district closer to it than to any other centre (see the [maps](/statewide/map/)). Shaded by the leading candidate's party, or the chosen party's share or, with "Swing", its change in share since 2022; "Biggest gain" and "Biggest loss" shade by the party whose share rose or fell most.
+Each election-day voting centre's catchment: the part of the district closer to it than to any other centre (see the [maps](/statewide/map/)), or, with "Show" set to centre points, each centre as a dot at its location, its area in proportion to its formal votes. Shaded by the leading candidate's party, or the chosen party's share or, with "Swing", its change in share since 2022; "Biggest gain" and "Biggest loss" shade by the party whose share rose or fell most.
 
 ```sql election_day
 select district, venue, candidate, party, colour, votes, formal, prior_venue, prior_formal, prior_votes
@@ -58,6 +58,10 @@ where section = 'Ordinary votes' and district in (select district from ${info})
 
 <!-- Controls feed the components, not SQL, so the build prerenders one copy of each query per district. -->
 <div class="flex flex-wrap items-center [&_.mb-10]:mb-4 [&_.w-40]:w-24 [&_.min-w-40]:min-w-0">
+<Dropdown name=map_level title="Show" defaultValue="centre">
+    <DropdownOption value="centre" valueLabel="Centre areas"/>
+    <DropdownOption value="point" valueLabel="Centre points"/>
+</Dropdown>
 <Dropdown name=map_party data={candidates} value=party title="Party" defaultValue="%">
     <DropdownOption value="%" valueLabel="Leading candidate"/>
     <DropdownOption value="+" valueLabel="Biggest gain"/>
@@ -68,7 +72,7 @@ where section = 'Ordinary votes' and district in (select district from ${info})
 </div>
 
 {#if info[0]}
-<CellMap data={election_day} district={info[0].district} party={inputs.map_party.value} swing={inputs.swing} maxOpacity={inputs.max_opacity} height={480} />
+<CellMap data={election_day} level={inputs.map_level.value} district={info[0].district} party={inputs.map_party.value} swing={inputs.swing} maxOpacity={inputs.max_opacity} height={480} />
 {/if}
 
 ## Competition
