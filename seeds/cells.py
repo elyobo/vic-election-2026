@@ -1,6 +1,6 @@
 # Voronoi cells for election-day voting centres: each district split into the areas closest to each of its centres,
-# clipped to the district boundary. GeoJSON features with properties {district, venues, precision, point}; venues
-# sharing a point share a cell, and precision and point ([lng, lat]) are from seeds/venue_locations.json.
+# clipped to the district boundary. GeoJSON features with properties {district, venues, precision}; venues sharing a
+# point share a cell, and precision is from seeds/venue_locations.json.
 # Inputs: the 2021 redivision districts shapefile (Electoral Boundaries Commission), the results DB for which centres
 # report in which district, and seeds/venue_locations.json.
 # Usage: uvx --with pyshp --with "shapely>=2.1" python -I seeds/cells.py <districts.shp> <results.sqlite> > evidence/static/cells.geojson
@@ -55,7 +55,7 @@ for sr, boundary in zip(records, boundaries):
             missing += [f"{names[district]}: {v} (nearest to none of the district)" for v in venues]
             continue
         geom = shapely.set_precision(cell, 1e-5)
-        features.append({"type": "Feature", "properties": {"district": names[district], "venues": venues, "precision": precision[p], "point": list(p)},
+        features.append({"type": "Feature", "properties": {"district": names[district], "venues": venues, "precision": precision[p]},
                          "geometry": mapping(geom)})
 
 print(f"{len(features)} cells; not mapped: {len(missing)}", file=sys.stderr)
