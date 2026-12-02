@@ -1,6 +1,6 @@
 section,venue,"BARNES, John","ADAMS, Ava","LE DEUX, Tommy","MOHAMUD, Anab","THEODOSIS, Kat","WILLIAMS, James","YILDIZ, Oscar","KEDEM, Michal",Informal votes,Total votes polled
-updated,2026-12-02T11:30:05,One Nation Victoria,,Liberal,,Australian Labor Party,The Greens,,Victorian Socialists,,
-,Total first preference votes,4460,1973,11481,167,7055,6116,3707,2986,2038,39983
+updated,2026-12-02T13:45:06,One Nation Victoria,,Liberal,,Australian Labor Party,The Greens,,Victorian Socialists,,
+,Total first preference votes,4459,1972,11475,166,7047,6114,3708,2986,2058,39985
 Ordinary votes,Ascot Vale Central,107,46,339,5,234,240,93,109,62,1235
 Ordinary votes,Ascot Vale East,91,55,200,5,249,260,102,157,51,1170
 Ordinary votes,Ascot Vale West,69,24,109,5,104,156,68,75,38,648
@@ -12,11 +12,11 @@ Ordinary votes,Glenbervie,205,195,470,2,306,288,195,134,84,1879
 Ordinary votes,Kensington,5,3,15,1,25,62,3,36,14,164
 Ordinary votes,Moonee Ponds,117,108,501,1,210,194,140,97,49,1417
 Ordinary votes,Moonee Ponds Central,68,76,236,3,176,182,69,75,50,935
-Ordinary votes,Moonee Ponds West,107,64,348,1,312,277,98,128,69,1404
-Ordinary votes,Newmarket,31,25,51,12,188,109,39,64,49,568
+Ordinary votes,Moonee Ponds West,106,63,342,1,307,278,98,129,82,1406
+Ordinary votes,Newmarket,31,25,51,11,186,108,39,63,54,568
 Ordinary votes,Strathmore,85,40,227,3,99,91,90,43,33,711
 Ordinary votes,Strathmore North,88,29,143,1,74,64,86,23,40,548
-Ordinary votes,Ordinary votes total,1321,834,3485,60,2610,2554,1268,1250,760,14142
+Ordinary votes,Ordinary votes total,1320,833,3479,59,2603,2554,1268,1250,778,14144
 Early voting centres,Essendon - EVC 1,848,447,2495,68,2079,2035,848,1166,594,10580
 Early voting centres,Essendon - EVC 2,1412,390,3157,7,1150,738,991,296,431,8572
 Early voting centres,Niddrie - EVC 2,50,14,83,2,35,19,24,9,25,261
@@ -25,6 +25,6 @@ Early voting centres,Other early votes,5,1,8,0,7,2,1,0,0,24
 Early voting centres,Early votes total,2343,862,5806,81,3320,2828,1881,1482,1086,19689
 Declaration votes,Absent votes,4,1,2,0,2,6,0,1,0,16
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Postal votes,792,276,2188,26,1123,728,558,253,192,6136
+Declaration votes,Postal votes,792,276,2188,26,1122,726,559,253,194,6136
 Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,796,277,2190,26,1125,734,558,254,192,6152
+Declaration votes,Declaration votes total,796,277,2190,26,1124,732,559,254,194,6152
