@@ -1,6 +1,6 @@
 section,venue,"JOHN, Des","DUNN, Bonnie","NORSEN, Denali","HAWKEN, Cheryl","LETHLEAN, Andrew","WRIGHT, Liz","HOSKINS, Kristie","RICKWOOD, Tim","TOLHURST, Michael",Informal votes,Total votes polled
-updated,2026-12-02T16:15:03,Family First,Animal Justice Party,Victorian Socialists,One Nation Victoria,The Nationals,,,Australian Labor Party,The Greens,,
-,Total first preference votes,1267,1190,1080,9871,17470,804,217,7582,5297,2642,47420
+updated,2026-12-02T19:30:03,Family First,Animal Justice Party,Victorian Socialists,One Nation Victoria,The Nationals,,,Australian Labor Party,The Greens,,
+,Total first preference votes,1262,1191,1076,9834,17468,797,215,7573,5301,2739,47456
 Ordinary votes,Axedale,11,9,5,136,150,6,1,55,58,22,453
 Ordinary votes,Bendigo Central,20,30,27,118,194,18,3,93,127,86,716
 Ordinary votes,Bendigo East,18,7,21,112,229,11,3,91,84,47,623
@@ -11,31 +11,31 @@ Ordinary votes,Elmore,9,4,2,149,176,10,0,37,25,38,450
 Ordinary votes,Eppalock,19,9,11,115,226,12,1,96,69,31,589
 Ordinary votes,Epsom,33,34,33,270,335,32,6,180,140,86,1149
 Ordinary votes,Flora Hill,36,28,40,145,261,18,3,171,168,54,924
-Ordinary votes,Goornong,9,6,6,112,102,7,6,31,26,32,337
-Ordinary votes,Huntly,45,35,26,441,383,23,9,155,135,71,1323
+Ordinary votes,Goornong,9,6,6,112,102,6,6,31,27,32,337
+Ordinary votes,Huntly,44,35,25,442,379,22,9,155,135,77,1323
 Ordinary votes,Jobs Gully,35,18,16,148,147,10,5,83,75,39,576
 Ordinary votes,Junortoun,32,17,12,191,434,10,1,129,120,45,991
 Ordinary votes,Kangaroo Flat South,8,9,6,69,65,2,0,37,22,24,242
 Ordinary votes,Maiden Gully,5,2,2,15,23,1,0,6,7,8,69
 Ordinary votes,Quarry Hill,10,17,31,70,161,23,3,107,92,33,547
-Ordinary votes,Raywood,2,4,9,107,110,3,2,27,29,18,311
+Ordinary votes,Raywood,2,4,9,105,111,3,2,27,30,19,312
 Ordinary votes,Sailors Gully,11,17,4,84,85,3,3,52,38,27,324
 Ordinary votes,Sedgwick,7,3,3,53,114,7,0,48,61,10,306
 Ordinary votes,Serpentine,2,3,0,56,52,3,1,12,7,18,154
 Ordinary votes,Spring Gully,17,44,40,123,328,15,3,198,181,48,997
 Ordinary votes,Strath Hill,17,8,30,83,163,7,4,133,117,32,594
-Ordinary votes,Strathdale,14,12,14,109,252,14,2,126,96,42,681
+Ordinary votes,Strathdale,14,12,14,109,251,14,2,126,96,43,681
 Ordinary votes,Strathfieldsaye,51,41,45,313,644,42,8,252,183,93,1672
-Ordinary votes,Weeroona,14,11,9,76,69,10,3,65,59,24,340
+Ordinary votes,Weeroona,15,12,9,76,68,10,3,66,60,21,340
 Ordinary votes,White Hills,9,10,10,106,206,12,2,108,83,31,577
 Ordinary votes,Woodvale,1,2,3,45,31,0,0,21,9,5,117
-Ordinary votes,Ordinary votes total,477,414,422,3540,5219,319,75,2445,2130,1071,16112
+Ordinary votes,Ordinary votes total,477,415,421,3539,5214,317,75,2446,2133,1076,16113
 Early voting centres,Bendigo East - EVC 1,222,228,204,1989,5192,193,42,1782,1022,331,11205
-Early voting centres,Bendigo East - EVC 2,273,200,158,2048,2397,79,47,1217,741,490,7650
-Early voting centres,Bendigo West - EVC 2,212,238,239,1556,3262,151,36,1467,1084,571,8816
+Early voting centres,Bendigo East - EVC 2,269,200,158,2036,2400,76,45,1211,742,533,7670
+Early voting centres,Bendigo West - EVC 2,211,238,236,1532,3261,149,36,1463,1084,619,8829
 Early voting centres,Bendigo East - MEVC,20,7,8,28,132,3,2,103,34,29,366
-Early voting centres,Other early votes,16,17,6,165,160,11,7,71,84,40,577
-Early voting centres,Early votes total,743,690,615,5786,11143,437,134,4640,2965,1461,28614
+Early voting centres,Other early votes,16,17,6,165,161,11,7,71,84,41,579
+Early voting centres,Early votes total,738,690,612,5750,11146,432,132,4630,2966,1553,28649
 Declaration votes,Absent votes,2,1,0,1,2,0,0,2,1,0,9
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0,0,0
 Declaration votes,Postal votes,45,85,43,544,1106,48,8,495,201,110,2685
