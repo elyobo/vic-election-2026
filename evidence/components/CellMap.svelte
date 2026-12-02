@@ -351,6 +351,8 @@
 		layer = L.geoJSON(
 			{ type: 'FeatureCollection', features },
 			{
+				// An unshaded dot would be a bare ring; overlapping rings bury the shaded dots.
+				filter: (f) => !view.points || !sums.get(f).formal || !!shade(sums.get(f)),
 				style: (f) => ({ ...style(sums.get(f)), ...view.stroke }),
 				pointToLayer: (f, ll) => L.circleMarker(ll, { radius: radius(f) * grow(), base: radius(f) }),
 				onEachFeature: (f, l) => l.bindTooltip(() => tips(f), { sticky: true })
