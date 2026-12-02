@@ -249,6 +249,8 @@
 				const s = swingOf(c, sum);
 				return `${pct(share(c.votes, sum.formal))}${s == null ? '' : ` (${pts(s)})`} ${esc(c.candidate)} (${esc(c.party)})`;
 			});
+		const more = sum.cands.length - lines.length;
+		if (more) lines.push(`+${more} more candidate${more === 1 ? '' : 's'}`);
 		const since = sum.priorFormal
 			? `; swing in points since 2022${view.priorAt(sum)}`
 			: swinging
