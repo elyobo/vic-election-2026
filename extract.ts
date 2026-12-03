@@ -11,7 +11,16 @@ import { unlink } from "node:fs/promises";
 import nominations from "./seeds/candidates.json";
 import { ambiguousParties, type Count, districtUrl, fetchText as get, fromCsv, load, open, parse, repair, toCsv, unload } from "./vec";
 
-const CONCURRENCY = 5; // be polite to the VEC; at 10 it starts answering 999
+const CONCURRENCY = 5;
+// Minimum ms between request starts. The VEC's firewall answers 999 after about 100 requests in a few minutes from
+// GitHub's runners, but not from Australia, so the workflows set it.
+const INTERVAL_MS = Number(Bun.env.VEC_INTERVAL_MS ?? 0);
+let nextStart = 0;
+const pace = () => {
+  const now = Date.now(), wait = nextStart - now;
+  nextStart = Math.max(nextStart, now) + INTERVAL_MS;
+  return Bun.sleep(Math.max(wait, 0));
+};
 const MAX_WITHDRAWN = 10;
 const COUNTS: Count[] = ["first", "2cp"];
 const dir = (count: Count) => count === "2cp" ? "2cp/" : "";
@@ -46,6 +55,7 @@ const worker = async () => {
     const { source, district, count } = job;
     let html: string | undefined;
     try {
+      if (source.startsWith("http")) await pace();
       html = source.startsWith("http") ? await get(source).catch((e) => {
         if (count === "2cp" && district && e.status === 404) return undefined;
         throw e;
