@@ -6,21 +6,27 @@ import results2022 from "./seeds/results_2022.json";
 const BASE = Bun.env.VEC_BASE ?? "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export type Kind = "candidate" | "informal" | "total";
+export type Kind = "candidate" | "missort" | "informal" | "total";
+/** Which count a page reports: first preferences, or the two-candidate-preferred (2CP) count. */
+export type Count = "first" | "2cp";
 /** `affiliation` is the label printed on the results page; `rpp` is the registered party from the nominations list. */
 export type Column = { name: string; affiliation: string | null; kind: Kind; rpp?: string | null };
 /** District -> ballot name -> registered party (null if none), from seeds/candidates.json. */
 export type Nominations = Record<string, Record<string, string | null>>;
 export type Row = { section: string | null; name: string; isTotal: boolean; counts: number[] };
-export type Parsed = { district: string; updated: string | null; columns: Column[]; rows: Row[] };
+export type Parsed = { district: string; count: Count; updated: string | null; columns: Column[]; rows: Row[] };
 
-export const districtUrl = (district: string) => {
-  const slug = `${district.trim().replace(/\s+/g, "-")}-District-results`;
-  return `${BASE}/${slug}/${slug}-by-voting-centre`;
+export const districtUrl = (district: string, count: Count = "first") => {
+  const name = district.trim().replace(/\s+/g, "-");
+  const slug = `${name}-District-results`;
+  return `${BASE}/${slug}/${count === "2cp" ? `${name}-2CP-results` : slug}-by-voting-centre`;
 };
 
+/** Table prefix: 2CP loads go into tcp_districts, tcp_columns etc., so first preference queries never see them. */
+const prefix = (count: Count) => count === "2cp" ? "tcp_" : "";
+
 /**
- * GET with retries on network errors, timeouts, 429 and 5xx, honouring Retry-After (seconds, capped).
+ * GET with retries on network errors, timeouts, 429 and 5xx (including the VEC's 999), honouring Retry-After (seconds, capped).
  * The VEC sends `no-store` with no ETag or Last-Modified, so there is nothing to revalidate against.
  */
 export async function fetchText(url: string, { attempts = 4, baseDelayMs = 1000, timeoutMs = 30_000, maxRetryAfterS = 60 } = {}): Promise<string> {
@@ -29,7 +35,8 @@ export async function fetchText(url: string, { attempts = 4, baseDelayMs = 1000,
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
       if (r.ok) return await r.text();
-      const err = new Error(`${url}: HTTP ${r.status}`);
+      const err = Object.assign(new Error(`${url}: HTTP ${r.status}`), { status: r.status });
+      // The VEC answers too many requests at once with 999, which this retries as it's over 500.
       if (r.status !== 429 && r.status < 500) throw Object.assign(err, { fatal: true });
       retryAfter = Math.min(Number(r.headers.get("retry-after")) || 0, maxRetryAfterS) || null;
       if (attempt >= attempts) throw err;
@@ -46,7 +53,7 @@ const decode = (s: string) =>
   s.replace(/&(?:#(\d+)|(\w+));/g, (m, dec, name) => (dec ? String.fromCodePoint(+dec) : NAMED[name] ?? m));
 const clean = (s: string) => decode(s).replace(/\s+/g, " ").trim();
 const kindOf = (name: string): Kind =>
-  name === "Informal votes" ? "informal" : name === "Total votes polled" ? "total" : "candidate";
+  name === "Informal votes" ? "informal" : name === "Total votes polled" ? "total" : name === "Miss-sorts" ? "missort" : "candidate";
 
 /** "2026-11-29T09:30:11" in Melbourne local time -> "2026-11-28T22:30:11Z", following daylight saving. */
 export function melbourneToUtc(local: string) {
@@ -95,8 +102,10 @@ export async function parse(html: string): Promise<Parsed> {
     .transform(new Response(html))
     .text();
 
-  const district = title.match(/^(.+?) district results by voting centre$/i)?.[1];
+  // 2CP headings vary: "X 2CP by voting centre", "X 2CP results by voting centre", "X District 2CP results by voting centre".
+  const [, district, type] = title.match(/^(.+?)(?: district)? (district|2CP)(?: results)? by voting centre$/i) ?? [];
   if (!district) throw new Error(`not a district-by-voting-centre page (h1: ${JSON.stringify(title)})`);
+  const count: Count = type.toUpperCase() === "2CP" ? "2cp" : "first";
   if (columns.length < 3) throw new Error(`${district}: no results table found`);
   columns.shift(); // blank corner cell
 
@@ -113,7 +122,7 @@ export async function parse(html: string): Promise<Parsed> {
     });
     rows.push({ section, name, isTotal: isTotal(section, name), counts });
   }
-  return validate({ district, updated, columns: columns.map((c) => ({ ...c, kind: kindOf(c.name) })), rows });
+  return validate({ district, count, updated, columns: columns.map((c) => ({ ...c, kind: kindOf(c.name) })), rows });
 }
 
 /** Checks `check` can't make: it compares the rows that are there, so it passes a table with rows missing. */
@@ -124,6 +133,10 @@ export function validate(p: Parsed): Parsed {
   if (p.rows.filter((r) => r.section === null).length !== 1) throw new Error(`${p.district}: expected one grand total row`);
   if (!p.rows.some((r) => r.section !== null)) throw new Error(`${p.district}: no voting centre sections`);
   if (!p.updated) throw new Error(`${p.district}: no "Last updated" time`);
+  const kinds = (k: Kind) => p.columns.filter((c) => c.kind === k).length;
+  const [candidates, missorts] = [kinds("candidate"), kinds("missort")];
+  if (p.count === "2cp" ? candidates !== 2 || missorts !== 1 : missorts !== 0)
+    throw new Error(`${p.district}: ${candidates} candidates and ${missorts} miss-sort columns on a ${p.count} count`);
   return p;
 }
 
@@ -140,10 +153,11 @@ export const toCsv = (p: Parsed) =>
   csvLine(["updated", p.updated, ...p.columns.map((c) => c.affiliation)]) +
   p.rows.map((r) => csvLine([r.section, r.name, ...r.counts])).join("");
 
-export function fromCsv(district: string, csv: string): Parsed {
+export function fromCsv(district: string, csv: string, count: Count = "first"): Parsed {
   const [names, [, updated, ...affiliations] = [], ...rows] = csv.trimEnd().split("\n").map(csvFields);
   return validate({
     district,
+    count,
     updated: updated || null,
     columns: names.slice(2).map((name, i) => ({ name, affiliation: affiliations[i] || null, kind: kindOf(name) })),
     rows: rows.map(([section, name, ...counts]) => ({ section: section || null, name, isTotal: isTotal(section || null, name), counts: counts.map((v) => v === "" ? NaN : Number(v)) })),
@@ -154,6 +168,7 @@ export function fromCsv(district: string, csv: string): Parsed {
  * Matches page columns to nominated candidates and attaches each one's registered party.
  * The results pages split hyphenated names at the first hyphen and print the remainder in the party slot,
  * e.g. "MATTHEWS" / "WARD, Kathleen" or "McGRATH, Sue" / "Ellen"; the real party label is lost.
+ * A 2CP page has only two of the nominated candidates.
  */
 export function repair(p: Parsed, nominations: Nominations): Parsed {
   const noms = nominations[p.district];
@@ -169,7 +184,7 @@ export function repair(p: Parsed, nominations: Nominations): Parsed {
     return { ...fixed, rpp: noms[fixed.name] };
   });
   const missing = Object.keys(noms).filter((n) => !seen.has(n));
-  if (missing.length) throw new Error(`${p.district}: nominated but not on the page: ${missing.join("; ")}`);
+  if (missing.length && p.count !== "2cp") throw new Error(`${p.district}: nominated but not on the page: ${missing.join("; ")}`);
   return { ...p, columns };
 }
 
@@ -188,16 +203,16 @@ export function inkFor(hex: string) {
 export function open(path = ":memory:") {
   const db = new Database(path, { create: true, strict: true });
   db.run("PRAGMA foreign_keys = ON");
-  db.run(`
-    CREATE TABLE IF NOT EXISTS districts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL,
+  for (const t of ["", "tcp_"]) db.run(`
+    CREATE TABLE IF NOT EXISTS ${t}districts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL,
       updated TEXT, updated_utc TEXT, loaded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ')));
-    CREATE TABLE IF NOT EXISTS columns (district_id INTEGER NOT NULL REFERENCES districts ON DELETE CASCADE,
+    CREATE TABLE IF NOT EXISTS ${t}columns (district_id INTEGER NOT NULL REFERENCES ${t}districts ON DELETE CASCADE,
       pos INTEGER NOT NULL, name TEXT NOT NULL, affiliation TEXT, rpp TEXT,
-      kind TEXT NOT NULL CHECK (kind IN ('candidate', 'informal', 'total')), PRIMARY KEY (district_id, pos));
-    CREATE TABLE IF NOT EXISTS venues (id INTEGER PRIMARY KEY,
-      district_id INTEGER NOT NULL REFERENCES districts ON DELETE CASCADE,
+      kind TEXT NOT NULL CHECK (kind IN ('candidate', 'missort', 'informal', 'total')), PRIMARY KEY (district_id, pos));
+    CREATE TABLE IF NOT EXISTS ${t}venues (id INTEGER PRIMARY KEY,
+      district_id INTEGER NOT NULL REFERENCES ${t}districts ON DELETE CASCADE,
       section TEXT, name TEXT NOT NULL, is_total INTEGER NOT NULL, UNIQUE (district_id, section, name));
-    CREATE TABLE IF NOT EXISTS votes (venue_id INTEGER NOT NULL REFERENCES venues ON DELETE CASCADE,
+    CREATE TABLE IF NOT EXISTS ${t}votes (venue_id INTEGER NOT NULL REFERENCES ${t}venues ON DELETE CASCADE,
       pos INTEGER NOT NULL, votes INTEGER NOT NULL, PRIMARY KEY (venue_id, pos));
   `);
   // Static reference data from seeds/party_colours.json; reloaded so edits to the seed take effect.
@@ -224,7 +239,8 @@ export function open(path = ":memory:") {
   })();
   // Views are derived, so recreate them to pick up definition changes.
   db.run(`
-    DROP VIEW IF EXISTS district_quality; DROP VIEW IF EXISTS unexpected_zeros; DROP VIEW IF EXISTS venue_counts; DROP VIEW IF EXISTS candidates;
+    DROP VIEW IF EXISTS district_quality; DROP VIEW IF EXISTS unexpected_zeros;
+    DROP VIEW IF EXISTS venue_counts; DROP VIEW IF EXISTS candidates; DROP VIEW IF EXISTS tcp_venue_counts; DROP VIEW IF EXISTS tcp_candidates;
     -- party: the page label, else the label other candidates of the same registered party carry (lost to split names).
     -- colour: Wikipedia's party colour; grey for independents and parties without one.
     CREATE VIEW candidates AS
@@ -269,30 +285,36 @@ export function open(path = ":memory:") {
 
 /** Replaces any previous load of the same district, unless its totals don't reconcile; then it throws and keeps the old load. */
 export function load(db: Database, p: Parsed, source: string) {
+  const t = prefix(p.count);
   db.transaction(() => {
-    db.run("DELETE FROM districts WHERE name = ?", [p.district]);
-    const { id } = db.query("INSERT INTO districts (name, source, updated, updated_utc) VALUES (?, ?, ?, ?) RETURNING id")
+    db.run(`DELETE FROM ${t}districts WHERE name = ?`, [p.district]);
+    const { id } = db.query(`INSERT INTO ${t}districts (name, source, updated, updated_utc) VALUES (?, ?, ?, ?) RETURNING id`)
       .get(p.district, source, p.updated, p.updated && melbourneToUtc(p.updated)) as { id: number };
-    const insCol = db.prepare("INSERT INTO columns (district_id, pos, name, affiliation, rpp, kind) VALUES (?, ?, ?, ?, ?, ?)");
+    const insCol = db.prepare(`INSERT INTO ${t}columns (district_id, pos, name, affiliation, rpp, kind) VALUES (?, ?, ?, ?, ?, ?)`);
     p.columns.forEach((c, pos) => insCol.run(id, pos, c.name, c.affiliation, c.rpp ?? null, c.kind));
-    const insVenue = db.prepare("INSERT INTO venues (district_id, section, name, is_total) VALUES (?, ?, ?, ?) RETURNING id");
-    const insVote = db.prepare("INSERT INTO votes VALUES (?, ?, ?)");
+    const insVenue = db.prepare(`INSERT INTO ${t}venues (district_id, section, name, is_total) VALUES (?, ?, ?, ?) RETURNING id`);
+    const insVote = db.prepare(`INSERT INTO ${t}votes VALUES (?, ?, ?)`);
     for (const r of p.rows) {
       const { id: venue } = insVenue.get(id, r.section, r.name, r.isTotal ? 1 : 0) as { id: number };
       r.counts.forEach((n, pos) => insVote.run(venue, pos, n));
     }
-    const mismatches = check(db, p.district);
+    const mismatches = check(db, p.district, p.count);
     if (mismatches.length) throw Object.assign(new Error(`${p.district}: totals mismatch`), { mismatches });
   })();
 }
 
+/** Drops a district's load of one count, e.g. a 2CP the VEC has withdrawn. */
+export const unload = (db: Database, district: string, count: Count) =>
+  db.run(`DELETE FROM ${prefix(count)}districts WHERE name = ?`, [district]);
+
 export type Mismatch = { check: "section" | "row"; scope: string; pos: number | null; expected: number; actual: number | null };
 
 /** Cross-checks the page's own totals: venues vs section totals, section totals vs grand total, each row vs its total column. */
-export function check(db: Database, district: string): Mismatch[] {
+export function check(db: Database, district: string, count: Count = "first"): Mismatch[] {
+  const t = prefix(count);
   return db.query(`
-    WITH d AS (SELECT id FROM districts WHERE name = ?1),
-    v AS (SELECT venues.*, pos, votes FROM venues JOIN votes ON venue_id = venues.id WHERE district_id = (SELECT id FROM d)),
+    WITH d AS (SELECT id FROM ${t}districts WHERE name = ?1),
+    v AS (SELECT ${t}venues.*, pos, votes FROM ${t}venues JOIN ${t}votes ON venue_id = ${t}venues.id WHERE district_id = (SELECT id FROM d)),
     sums AS (
       SELECT section, pos, SUM(votes) AS n FROM v WHERE NOT is_total GROUP BY 1, 2
       UNION ALL SELECT '(all)', pos, SUM(votes) FROM v WHERE is_total AND section IS NOT NULL GROUP BY 2
@@ -302,7 +324,7 @@ export function check(db: Database, district: string): Mismatch[] {
     FROM totals t LEFT JOIN sums s USING (section, pos) WHERE s.n IS NOT t.n
     UNION ALL
     SELECT 'row', v.name, NULL, MAX(CASE c.kind WHEN 'total' THEN votes END), SUM(CASE WHEN c.kind <> 'total' THEN votes END)
-    FROM v JOIN columns c ON c.district_id = v.district_id AND c.pos = v.pos GROUP BY v.id
+    FROM v JOIN ${t}columns c ON c.district_id = v.district_id AND c.pos = v.pos GROUP BY v.id
     HAVING MAX(CASE c.kind WHEN 'total' THEN votes END) IS NOT SUM(CASE WHEN c.kind <> 'total' THEN votes END)
   `).all(district) as Mismatch[];
 }

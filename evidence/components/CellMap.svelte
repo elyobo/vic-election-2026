@@ -1,12 +1,14 @@
 <!--
 	Election-day voting centres as Voronoi cells (static/cells.geojson, from seeds/cells.py), with level="point" as dots
 	sized by formal votes (static/points.geojson, from seeds/points.py), or with level="district" as districts
-	(static/districts.geojson, from seeds/districts.py). District boundaries are outlined at every level.
+	(static/districts.geojson, from seeds/districts.py), or with level="tcp" as districts on the two-candidate-preferred
+	(2CP) count, which has no 2022 comparison. District boundaries are outlined at every level.
 	Shades each area by the winning candidate's party colour, or by one party's share (or swing since 2022) when
 	`party` is set; intensity follows share, as in the results table. `party` '+' or '-' shades by the party colour of
 	the candidate who gained or lost most since 2022, intensity following the swing.
 	data: rows of district, venue, candidate, party, colour, votes, formal, prior_venue, prior_formal, prior_votes.
 	districtData: rows of district, candidate, party, colour, votes, formal, venues_reporting, venues, prior_formal, prior_votes.
+	tcpData: rows of district, candidate, party, colour, votes, formal (both candidates' votes).
 -->
 <script>
 	import { onMount } from 'svelte';
@@ -15,6 +17,7 @@
 
 	export let data;
 	export let districtData;
+	export let tcpData = null;
 	export let level = 'centre';
 	export let party = '%';
 	export let district = '%';
@@ -31,6 +34,7 @@
 	let dark = false;
 	let rows = [];
 	let districtRows = [];
+	let tcpRows = [];
 
 	// Synchronous, because Svelte ignores the cleanup an async onMount returns.
 	onMount(() => {
@@ -99,6 +103,7 @@
 
 	$: load(data, (r) => (rows = r), () => data);
 	$: load(districtData, (r) => (districtRows = r), () => districtData);
+	$: load(tcpData, (r) => (tcpRows = r), () => tcpData);
 	async function load(q, set, current) {
 		await q?.fetch?.();
 		if (q === current()) set(Array.from(q ?? []));
@@ -109,14 +114,20 @@
 		(m[k] ??= []).push(r);
 		return m;
 	}, {});
-	$: byDistrict = districtRows.reduce((m, r) => {
-		(m[r.district] ??= []).push(r);
-		return m;
-	}, {});
+	const byName = (rs) =>
+		rs.reduce((m, r) => {
+			(m[r.district] ??= []).push(r);
+			return m;
+		}, {});
+	$: byDistrict = byName(districtRows);
+	$: byTcp = byName(tcpRows);
 	// What differs between levels. groups: an area's results, one list of candidate rows per centre (or the district's own).
 	$: centre = {
 		file: '/cells.geojson',
 		listsCentres: true,
+		unit: 'formal votes',
+		empty: () => 'No votes counted yet',
+		range: { lo: 0.2, hi: 0.6 },
 		unmappedWhy: 'with no location, or outside the district and nearest to none of it',
 		groups: (f) => f.properties.venues.map((v) => byVenue[`${f.properties.district}|${v}`] ?? []),
 		head: (f) => `<b>${esc(f.properties.venues.join(', '))}</b><br>${esc(f.properties.district)}`,
@@ -125,6 +136,22 @@
 		hatchNote: 'Hatched: no 2022 centre matched, so no swing (each 2022 centre matches at most one; see First preferences by voting centre)',
 		swingWhere: 'where the centre matches a 2022 one and',
 		failed: "The map's voting centre areas didn't load; try reloading the page."
+	};
+	$: districtView = {
+		file: DISTRICTS,
+		listsCentres: false,
+		unit: 'formal votes',
+		empty: () => 'No votes counted yet',
+		range: { lo: 0.2, hi: 0.6 },
+		// The outline draws the boundaries.
+		stroke: { stroke: false },
+		groups: (f) => [byDistrict[f.properties.district] ?? []],
+		head: (f, sum) => `<b>${esc(f.properties.district)}</b>${sum.reporting ? `<br>${sum.reporting}` : ''}`,
+		priorAt: () => '',
+		noPrior: 'no 2022 results',
+		hatchNote: 'Hatched: no 2022 results for the district, so no swing',
+		swingWhere: 'where',
+		failed: "The map's district outlines didn't load; try reloading the page."
 	};
 	$: views = {
 		centre,
@@ -136,18 +163,15 @@
 			stroke: { color: ink, weight: 1 },
 			failed: "The map's voting centre points didn't load; try reloading the page."
 		},
-		district: {
-			file: DISTRICTS,
-			listsCentres: false,
-			// The outline draws the boundaries.
-			stroke: { stroke: false },
-			groups: (f) => [byDistrict[f.properties.district] ?? []],
-			head: (f, sum) => `<b>${esc(f.properties.district)}</b>${sum.reporting ? `<br>${sum.reporting}` : ''}`,
-			priorAt: () => '',
-			noPrior: 'no 2022 results',
-			hatchNote: 'Hatched: no 2022 results for the district, so no swing',
-			swingWhere: 'where',
-			failed: "The map's district outlines didn't load; try reloading the page."
+		district: districtView,
+		tcp: {
+			...districtView,
+			groups: (f) => [byTcp[f.properties.district] ?? []],
+			unit: '2CP votes',
+			empty: (f) => (byTcp[f.properties.district] ? 'No 2CP votes counted yet' : 'No 2CP count published'),
+			noSwing: true,
+			// The leader's 2CP share is at least half.
+			range: { lo: 0.5, hi: 0.75 }
 		}
 	};
 	$: view = views[level] ?? views.centre;
@@ -221,9 +245,9 @@
 			}
 			return top && { colour: top.colour, s: most, top };
 		}
-		if (party === '%') return { colour: sum.cands[0].colour, s: share(sum.cands[0].votes, sum.formal) };
-		const mine = sum.cands.filter((c) => c.party === party);
-		if (!mine.length || (leadsOnly && sum.cands[0].party !== party)) return null;
+		if (chosen === '%') return { colour: sum.cands[0].colour, s: share(sum.cands[0].votes, sum.formal) };
+		const mine = sum.cands.filter((c) => c.party === chosen);
+		if (!mine.length || (leadsOnly && sum.cands[0].party !== chosen)) return null;
 		if (swinging) {
 			if (sum.priorFormal == null) return { colour: (hatch ??= makeHatch()), s: null };
 			const s = swingOf(mine[0], sum);
@@ -242,7 +266,7 @@
 
 	function tooltip(f, sum) {
 		const head = view.head(f, sum);
-		if (!sum.formal) return `${head}<br>No votes counted yet`;
+		if (!sum.formal) return `${head}<br>${view.empty(f)}`;
 		const lines = sum.cands
 			.slice(0, 4)
 			.map((c) => {
@@ -261,7 +285,7 @@
 		const ranked = top
 			? `<br><b>Biggest ${ranking > 0 ? 'gain' : 'loss'}: ${esc(top.candidate)} (${esc(top.party)}) ${pts(swingOf(top, sum))}</b>`
 			: '';
-		return `${head}<br>${sum.formal.toLocaleString()} formal votes${since}${ranked}<br>${lines.join('<br>')}`;
+		return `${head}<br>${sum.formal.toLocaleString()} ${view.unit}${since}${ranked}<br>${lines.join('<br>')}`;
 	}
 
 	// Reactive, so the statements using it re-run when the district changes.
@@ -292,10 +316,12 @@
 	let comparable = true;
 	let hatched = false;
 	let unmoved = false;
+	// Gain and loss need a 2022 comparison; without one they show the leader.
+	$: chosen = view.noSwing && (party === '+' || party === '-') ? '%' : party;
 	// 1 for the biggest gain, -1 for the biggest loss.
-	$: ranking = { '+': 1, '-': -1 }[party] ?? 0;
+	$: ranking = { '+': 1, '-': -1 }[chosen] ?? 0;
 	// Ranking compares with 2022 too.
-	$: swinging = !!ranking || (swing && party !== '%');
+	$: swinging = !view.noSwing && (!!ranking || (swing && chosen !== '%'));
 	// Not `shown`: the statements using this may run before it updates.
 	const inDistrict = (f) => district === '%' || f.properties.district === district;
 	$: if (outlinePane) outlinePane.style.zIndex = view.points ? 350 : 450;
@@ -315,7 +341,7 @@
 		layer?.remove();
 		layer = null;
 	}
-	$: if (map && areas[view.file]) draw(view, party, district, leadsOnly, intensity, minFill, maxFill, swinging, ranking);
+	$: if (map && areas[view.file]) draw(view, chosen, district, leadsOnly, intensity, minFill, maxFill, swinging, ranking);
 	function draw() {
 		layer?.remove();
 		const features = areas[view.file].features.filter(inDistrict);
@@ -329,13 +355,13 @@
 		unmoved = !!ranking && counted.some((s) => s.priorFormal != null);
 		hatched = ss.length < shades.length;
 		range =
-			party === '%' || !ss.length
-				? { lo: 0.2, hi: 0.6 }
+			chosen === '%' || !ss.length
+				? view.range
 				: swinging
 					? // A few small centres swing wildly; scaling to them would wash out the rest.
 						{ lo: 0, hi: ss.toSorted((a, b) => a - b)[Math.floor(0.95 * (ss.length - 1))] }
 					: { lo: Math.min(...ss), hi: Math.max(...ss) };
-		swatch = party === '%' || ranking ? '#888' : (shades.find((sh) => sh.s != null)?.colour ?? '#888');
+		swatch = chosen === '%' || ranking ? '#888' : (shades.find((sh) => sh.s != null)?.colour ?? '#888');
 		// Dot area in proportion to formal votes, the largest shown at radius 12.
 		const most = Math.max(1, ...counted.map((sum) => sum.formal));
 		const radius = (f) => Math.max(2, 12 * Math.sqrt(sums.get(f).formal / most));
@@ -405,18 +431,18 @@
 {:else}
 	<p class="text-sm mb-4 flex items-center gap-2" class:hidden={!intensity}>
 		Shading
-		<span class="whitespace-nowrap">{ranking ? '0' : `${pct(range.lo)}${party === '%' ? ' or less' : ''}`}</span>
+		<span class="whitespace-nowrap">{ranking ? '0' : `${pct(range.lo)}${chosen === '%' ? ' or less' : ''}`}</span>
 		<span
 			class="inline-block w-32 h-3 rounded shrink-0"
 			style="background: linear-gradient(to right, color-mix(in srgb, {swatch} {opacity(range.lo) * 100}%, transparent), color-mix(in srgb, {swatch} {opacity(range.hi) * 100}%, transparent))"
 		/>
-		<span class="whitespace-nowrap">{ranking ? `${pts(ranking * range.hi)} or ${ranking > 0 ? 'more' : 'less'}` : `${pct(range.hi)}${party === '%' ? ' or more' : ''}`}</span>
+		<span class="whitespace-nowrap">{ranking ? `${pts(ranking * range.hi)} or ${ranking > 0 ? 'more' : 'less'}` : `${pct(range.hi)}${chosen === '%' ? ' or more' : ''}`}</span>
 		<span class="text-base-content-muted">
 			{#if ranking}
 				points of formal votes since 2022, in the party colour of the candidate who {ranking > 0 ? 'gained' : 'lost'} most,
 				{view.swingWhere} the candidate (or their party) stood in both elections; clear where nobody {ranking > 0 ? 'gained' : 'lost'} share
 			{:else}
-				{party === '%' ? "of formal votes for the leading candidate, in their party's colour" : `of formal votes for ${party}, across the areas shown`}
+				{chosen === '%' ? `of ${view.unit} for the leading candidate, in their party's colour` : `of ${view.unit} for ${chosen}, across the areas shown`}
 			{/if}
 		</span>
 	</p>

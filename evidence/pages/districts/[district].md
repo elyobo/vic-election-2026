@@ -15,11 +15,49 @@ join vec.district_quality q on q.district = r.district
 
 <DocumentTitle title={info[0]?.district} />
 
-Legislative Assembly first preferences for one district. Share is of formal votes; swing is the change in share, in percentage points, since 2022 (parties by registered name, independents by name). See [first preferences](/statewide/first-preferences/) for how the totals and swings are worked out, and [every district](/districts/).
+Legislative Assembly results for one district: the two-candidate-preferred count, then first preferences. See [every district](/districts/).
 
 <BigValue data={info} value=formal title="Formal votes counted" fmt=num0 />
 <BigValue data={info} value=informal_rate title="Informal" fmt=pct1 />
 <BigValue data={info} value=reporting title="Counts reporting" fmt=pct1 />
+
+```sql tcp
+select
+    *,
+    '<span hidden>' || lpad(round(1000 * share)::int::varchar, 4, '0') || '</span>'
+        || '<div style="text-align:right;padding:0 .4em;border-radius:3px;background:color-mix(in srgb, ' || colour || ' '
+        || round(15 + 85 * least(greatest((share - 0.5) / 0.25, 0), 1)) || '%, transparent)'
+        || case when share >= 0.625 then ';color:' || ink else '' end || '">'
+        || printf('%.1f%%', 100 * share) || '</div>' as share_cell
+from vec.tcp_results
+where district in (select district from ${info})
+```
+
+```sql tcp_total
+select * from ${tcp} where section is null order by votes desc, candidate
+```
+
+## Two-candidate preferred
+
+{@partial "tcp.md"}
+
+{#if tcp_total[0]?.tcp_votes > 0}
+
+<TcpBar a={tcp_total[0]} b={tcp_total[1]} />
+
+{:else if tcp_total.length}
+
+The VEC has published a 2CP count for this district, but no 2CP votes are counted yet.
+
+{:else}
+
+No 2CP results for this district: the VEC hasn't published its 2CP count.
+
+{/if}
+
+## First preferences
+
+Share is of formal votes; swing is the change in share, in percentage points, since 2022 (parties by registered name, independents by name). See [first preferences](/statewide/first-preferences/) for how the totals and swings are worked out.
 
 ```sql candidates
 select
@@ -163,6 +201,8 @@ order by party, tooltip
 
 ## Voting centres
 
+### First preferences
+
 Every voting centre and vote type with formal votes counted, with each candidate's share, candidates in order of district votes.
 
 ```sql venues
@@ -195,3 +235,33 @@ order by formal desc
     <Column id={c.candidate} title={c.candidate} contentType=html align=right />
     {/each}
 </DataTable>
+
+### Two-candidate preferred
+
+{#if tcp_total[0]?.tcp_votes > 0}
+
+Every voting centre and vote type with 2CP votes counted, with each of the two candidates' share of 2CP votes.
+
+```sql tcp_venues
+select * from (
+    pivot (select venue, section, tcp_votes, candidate, share_cell from ${tcp} where section is not null and tcp_votes > 0)
+    on candidate
+    using first(share_cell)
+)
+order by tcp_votes desc
+```
+
+<DataTable data={tcp_venues} search=true rows=20 wrapTitles=true>
+    <Column id=venue />
+    <Column id=section title="Vote type" />
+    <Column id=tcp_votes title="2CP votes" fmt=num0 />
+    {#each tcp_total as c}
+    <Column id={c.candidate} title={c.candidate} contentType=html align=right />
+    {/each}
+</DataTable>
+
+{:else}
+
+No 2CP votes counted for this district yet.
+
+{/if}
