@@ -3,12 +3,13 @@ name: Deploy
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 * * * *" # hourly during the count; each run fetches 176 pages
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  VEC_INTERVAL_MS: 3000
 
 concurrency:
   group: pages

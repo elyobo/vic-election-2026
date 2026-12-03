@@ -513,15 +513,17 @@ test("load stores the published time and its UTC equivalent", async () => {
 describe("extract.ts fallback", () => {
   let page: string | null = fixture;
   let page2cp: string | null = null; // null: 404
+  let starts: number[] = [];
   const server = Bun.serve({ port: 0, fetch: (req) => {
+    starts.push(Date.now());
     const body = req.url.includes("-2CP-") ? page2cp : page;
     return body === null ? new Response("gone", { status: 404 }) : new Response(body);
   } });
   const cwd = `${Bun.env.TMPDIR ?? "/tmp"}/extract-${process.pid}`;
   // Async: spawnSync would block the server in this process.
-  const run = async () => {
+  const run = async (interval = "0") => {
     const p = Bun.spawn(["bun", `${import.meta.dir}/extract.ts`, "Richmond"], {
-      cwd, env: { ...Bun.env, VEC_BASE: server.url.href.replace(/\/$/, ""), DB: ":memory:" }, stderr: "pipe", stdout: "pipe",
+      cwd, env: { ...Bun.env, VEC_BASE: server.url.href.replace(/\/$/, ""), DB: ":memory:", VEC_INTERVAL_MS: interval }, stderr: "pipe", stdout: "pipe",
     });
     return { code: await p.exited, err: await new Response(p.stderr).text(), out: await new Response(p.stdout).text() };
   };
@@ -573,6 +575,13 @@ describe("extract.ts fallback", () => {
     page = null;
     expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("HTTP 404") });
     page = fixture;
+  });
+
+  test("requests are paced", async () => {
+    starts = [];
+    await run("300");
+    expect(starts).toHaveLength(2);
+    expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(290);
   });
 
   test("a truncated snapshot is rejected", async () => {

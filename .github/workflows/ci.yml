@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
 
+env:
+  VEC_INTERVAL_MS: 3000
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
