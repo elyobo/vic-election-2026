@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 * * * *" # hourly during the count; each run fetches 89 pages
+    - cron: "17 * * * *" # hourly during the count; each run fetches 176 pages
   workflow_dispatch:
 
 permissions:
@@ -36,14 +36,16 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: snapshot
-          path: data/*.csv
+          path: |
+            data/*.csv
+            data/2cp/*.csv
           retention-days: 1
       - uses: actions/upload-artifact@v7
         with:
           name: failed-pages
           path: failed/
           if-no-files-found: ignore
-      # 3: some districts kept their snapshot, so deploy and fail the run afterwards. Anything else leaves the last
+      # 3: some pages failed and kept any snapshot, so deploy and fail the run afterwards. Anything else leaves the last
       # good deploy live: 2 is a missing district or a party with two ballot labels, 1 a crash.
       - if: steps.crawl.outputs.code != '0' && steps.crawl.outputs.code != '3'
         run: exit 1
@@ -67,6 +69,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: data
+      # The artifact holds every 2CP snapshot still published, so one the crawl dropped (404) is deleted here too.
+      - run: rm -rf 2cp
       - uses: actions/download-artifact@v8
         with:
           name: snapshot
@@ -90,4 +94,4 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
       - if: needs.build.outputs.crawl == '3'
-        run: echo "::error::Some districts failed to load and kept their last snapshot; see the build log and any failed-pages artifact." && exit 1
+        run: echo "::error::Some pages failed to load and kept any last snapshot; see the build log and any failed-pages artifact." && exit 1

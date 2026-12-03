@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import nominations from "./seeds/candidates.json";
-import { check, districtUrl, fromCsv, toCsv, ambiguousParties, fetchText, inkFor, melbourneToUtc, repair, load, open, parse, type Parsed } from "./vec";
+import { check, districtUrl, fromCsv, toCsv, ambiguousParties, fetchText, inkFor, melbourneToUtc, repair, load, open, parse, validate, type Parsed } from "./vec";
 
 // Frozen copy of the Richmond page as saved on 2026-11-29; the live page keeps changing.
 const fixture = await Bun.file(`${import.meta.dir}/fixtures/richmond.htm`).text();
+
+// Richmond's 2CP page as saved on 2026-12-03.
+const fixture2cp = await Bun.file(`${import.meta.dir}/fixtures/richmond-2cp.htm`).text();
 
 // Grand total first and a section heading, as on the real pages.
 const page = (head: string[], body: string[][], frame = [["Total first preference votes", ...head.map(() => "0")], ["Ordinary votes", ...head.map(() => "")]]) => `
@@ -42,6 +45,85 @@ describe("parse (Richmond fixture)", () => {
   });
 });
 
+describe("2CP (Richmond fixture)", () => {
+  test("parses as a 2CP page with a miss-sorts column", async () => {
+    const p = await parse(fixture2cp);
+    expect(p).toMatchObject({ district: "Richmond", count: "2cp", updated: "2026-12-03T11:30:11" });
+    expect(p.columns.map((c) => [c.name, c.kind])).toEqual([
+      ["MCKENZIE, Sarah", "candidate"], ["de VIETRI, Gabrielle", "candidate"],
+      ["Miss-sorts", "missort"], ["Informal votes", "informal"], ["Total votes polled", "total"],
+    ]);
+    expect(venue(p, "Richmond - EVC 3").counts).toEqual([2204, 2650, 5, 282, 5141]);
+  });
+
+  test("2CP heading variants", async () => {
+    for (const h1 of ["Bass 2CP by voting centre", "Bass District 2CP results by voting centre"])
+      expect(await parse(fixture2cp.replace("<h1>Richmond 2CP results by voting centre", `<h1>${h1}`))).toMatchObject({ district: "Bass", count: "2cp" });
+    await expect(parse(fixture2cp.replace("<h1>Richmond 2CP results", "<h1>Richmond results"))).rejects.toThrow(/not a district-by-voting-centre/);
+  });
+
+  test("repair matches the two candidates but still rejects one not nominated", async () => {
+    const p = await parse(fixture2cp);
+    expect(repair(p, nominations).columns.slice(0, 2).map((c) => c.rpp)).toEqual(["Australian Labor Party - Victorian Branch", "Australian Greens Victoria"]);
+    expect(() => repair({ ...p, columns: [{ ...p.columns[0], name: "NOBODY, A" }, ...p.columns.slice(1)] }, nominations)).toThrow(/matches no nominated/);
+  });
+
+  test("a 2CP needs exactly two candidates and a miss-sorts column; first preferences have none", async () => {
+    const p = await parse(fixture2cp);
+    const without = (i: number): Parsed => ({ ...p, columns: p.columns.toSpliced(i, 1), rows: p.rows.map((r) => ({ ...r, counts: r.counts.toSpliced(i, 1) })) });
+    expect(() => validate(without(0))).toThrow(/1 candidates and 1 miss-sort columns on a 2cp count/);
+    expect(() => validate(without(2))).toThrow(/2 candidates and 0 miss-sort/);
+    expect(() => validate({ ...p, count: "first" })).toThrow(/miss-sort columns on a first count/);
+    expect(() => fromCsv("Richmond", toCsv(p))).toThrow(/on a first count/);
+  });
+
+  test("loads into the tcp_ tables beside first preferences, reconciling miss-sorts", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    load(db, repair(await parse(fixture2cp), nominations), "fixture");
+    expect(db.query("SELECT COUNT(*) AS n FROM candidates").get()).toEqual({ n: 9 });
+    db.run("UPDATE tcp_votes SET votes = votes + 1 WHERE pos = 2 AND venue_id = (SELECT id FROM tcp_venues WHERE name = 'Richmond - EVC 3')");
+    expect(check(db, "Richmond", "2cp").map((m) => m.scope).sort()).toEqual(["Early voting centres", "Richmond - EVC 3"]);
+    expect(check(db, "Richmond")).toEqual([]);
+  });
+
+  test("tcp_results source: first preference party labels and shares of the two candidates' votes", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    load(db, repair(await parse(fixture2cp), nominations), "fixture");
+    const sql = await Bun.file(`${import.meta.dir}/evidence/sources/vec/tcp_results.sql`).text();
+    // The 2CP page's own label is ignored, so a party has one label across both counts.
+    db.run("UPDATE tcp_columns SET affiliation = 'Greens (2CP page)' WHERE name = 'de VIETRI, Gabrielle'");
+    expect(db.query(`SELECT candidate, party, slug, votes, tcp_votes, round(share, 4) AS share FROM (${sql}) WHERE section IS NULL ORDER BY votes`).all()).toEqual([
+      { candidate: "MCKENZIE, Sarah", party: "Australian Labor Party", slug: "richmond", votes: 14282, tcp_votes: 35489, share: 0.4024 },
+      { candidate: "de VIETRI, Gabrielle", party: "The Greens", slug: "richmond", votes: 21207, tcp_votes: 35489, share: 0.5976 },
+    ]);
+    // Centre rows and the district total; section subtotals left out.
+    expect(db.query(`SELECT count(*) AS n FROM (${sql}) WHERE venue LIKE '% total'`).get()).toEqual({ n: 0 });
+    db.run("UPDATE tcp_votes SET votes = 0 WHERE venue_id = (SELECT id FROM tcp_venues WHERE name = 'Abbotsford')");
+    expect(db.query(`SELECT share FROM (${sql}) WHERE venue = 'Abbotsford'`).all()).toEqual([{ share: null }, { share: null }]);
+  });
+
+  test("freshness source covers both counts", async () => {
+    const db = open();
+    load(db, repair(await parse(fixture), nominations), "data/Richmond.csv");
+    load(db, repair(await parse(fixture2cp), nominations), "https://vec/2cp");
+    const sql = await Bun.file(`${import.meta.dir}/evidence/sources/vec/freshness.sql`).text();
+    const f = db.query(sql).get() as Record<string, unknown>;
+    expect(f).toMatchObject({
+      results_updated: "2026-12-03T00:30:11Z", oldest_district_update: "2026-11-28T17:00:57Z", oldest_tcp_update: "2026-12-03T00:30:11Z",
+      districts: 1, tcp_districts: 1,
+    });
+    // Only the 2CP page was fetched from the VEC; the first preferences came from a snapshot.
+    expect(f.checked).toBe(db.query("SELECT loaded_at FROM tcp_districts").get()!.loaded_at);
+  });
+
+  test("survives the CSV round trip", async () => {
+    const p = await parse(fixture2cp);
+    expect(fromCsv(p.district, toCsv(p), "2cp")).toEqual(p);
+  });
+});
+
 describe("CSV snapshots", () => {
   test("a parsed page survives the round trip", async () => {
     const p = await parse(fixture);
@@ -50,7 +132,7 @@ describe("CSV snapshots", () => {
 
   test("quotes commas, quotes and empty cells", () => {
     const p: Parsed = {
-      district: "X", updated: "2026-11-29T09:05:11",
+      district: "X", count: "first", updated: "2026-11-29T09:05:11",
       columns: [{ name: "O'BRIEN, Pat", affiliation: 'The "Quoted" Party', kind: "candidate" }, { name: "Total votes polled", affiliation: null, kind: "total" }],
       rows: [{ section: "Ordinary votes", name: "Hall, Main", isTotal: false, counts: [1, 1] }, { section: null, name: "Grand total", isTotal: true, counts: [1, 1] }],
     };
@@ -163,6 +245,10 @@ describe("load + check", () => {
   });
 });
 
+test("districtUrl gives the 2CP page", () => {
+  expect(districtUrl("Box Hill", "2cp")).toEndWith("/Box-Hill-District-results/Box-Hill-2CP-results-by-voting-centre");
+});
+
 test("districtUrl hyphenates multi-word names", () => {
   expect(districtUrl("Box Hill")).toBe(
     "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Box-Hill-District-results/Box-Hill-District-results-by-voting-centre");
@@ -199,6 +285,19 @@ describe("fetchText retries", () => {
   test("retries 5xx and 429 until success", async () => {
     expect(await fetchText(`${server.url}flaky`, opts)).toBe("ok");
     expect(hits["/flaky"]).toBe(3);
+  });
+
+  test("retries the VEC's 999", async () => {
+    // Bun.serve can't send a 999, so write the response by hand.
+    let n = 0;
+    const raw = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data(sock) {
+      const [status, body] = n++ ? ["200 OK", "ok"] : ["999 Request denied", "no"];
+      sock.end(`HTTP/1.1 ${status}\r\ncontent-length: ${body.length}\r\nconnection: close\r\n\r\n${body}`);
+    } } });
+    try {
+      expect(await fetchText(`http://127.0.0.1:${raw.port}/`, opts)).toBe("ok");
+      expect(n).toBe(2);
+    } finally { raw.stop(true); }
   });
 
   test("waits as long as Retry-After asks", async () => {
@@ -412,15 +511,19 @@ test("load stores the published time and its UTC equivalent", async () => {
 });
 
 describe("extract.ts fallback", () => {
-  let page = fixture;
-  const server = Bun.serve({ port: 0, fetch: () => new Response(page) });
+  let page: string | null = fixture;
+  let page2cp: string | null = null; // null: 404
+  const server = Bun.serve({ port: 0, fetch: (req) => {
+    const body = req.url.includes("-2CP-") ? page2cp : page;
+    return body === null ? new Response("gone", { status: 404 }) : new Response(body);
+  } });
   const cwd = `${Bun.env.TMPDIR ?? "/tmp"}/extract-${process.pid}`;
   // Async: spawnSync would block the server in this process.
   const run = async () => {
     const p = Bun.spawn(["bun", `${import.meta.dir}/extract.ts`, "Richmond"], {
       cwd, env: { ...Bun.env, VEC_BASE: server.url.href.replace(/\/$/, ""), DB: ":memory:" }, stderr: "pipe", stdout: "pipe",
     });
-    return { code: await p.exited, err: await new Response(p.stderr).text() };
+    return { code: await p.exited, err: await new Response(p.stderr).text(), out: await new Response(p.stdout).text() };
   };
   beforeAll(async () => { await Bun.$`rm -rf ${cwd} && mkdir -p ${cwd}`; });
   afterAll(async () => { server.stop(); await Bun.$`rm -rf ${cwd}`; });
@@ -445,6 +548,31 @@ describe("extract.ts fallback", () => {
   test("another district's page at this URL keeps the snapshot", async () => {
     page = fixture.replace("<h1>Richmond", "<h1>Kew");
     expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("page is for Kew") });
+  });
+
+  test("a 2CP page is loaded and snapshotted beside the first preferences", async () => {
+    page = fixture;
+    page2cp = fixture2cp;
+    expect(await run()).toMatchObject({ code: 0 });
+    expect(fromCsv("Richmond", await Bun.file(`${cwd}/data/2cp/Richmond.csv`).text(), "2cp")).toEqual(await parse(fixture2cp));
+  });
+
+  test("a broken 2CP page keeps its snapshot", async () => {
+    page2cp = fixture;
+    expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("kept the snapshot: Richmond (2CP)") });
+    expect(await Bun.file(`${cwd}/failed/2cp/Richmond.htm`).exists()).toBe(true);
+  });
+
+  test("a withdrawn 2CP page drops its snapshot", async () => {
+    page2cp = null;
+    expect(await run()).toMatchObject({ code: 0, out: expect.stringContaining("Richmond (2CP): withdrawn"), err: expect.not.stringContaining("kept the snapshot") });
+    expect(await Bun.file(`${cwd}/data/2cp/Richmond.csv`).exists()).toBe(false);
+  });
+
+  test("a first preference page that 404s still fails", async () => {
+    page = null;
+    expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("HTTP 404") });
+    page = fixture;
   });
 
   test("a truncated snapshot is rejected", async () => {

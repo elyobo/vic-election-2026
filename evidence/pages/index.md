@@ -5,14 +5,15 @@ full_width: true
 
 {@partial "freshness.md"}
 
-Legislative Assembly first preferences from the Victorian Electoral Commission's results by voting centre, with swings since 2022.
+Legislative Assembly first preferences and two-candidate-preferred (2CP) counts from the Victorian Electoral Commission's results by voting centre, with first preference swings since 2022.
 
-- [Districts](/districts/): one page per district with its results, map, competition, swing and voting centres.
+- [Districts](/districts/): one page per district with its two-candidate-preferred and first preference results, map, competition, swing and voting centres.
 - Statewide:
   - [Competition](/statewide/competition/): every candidate's share by district or election-day voting centre, alphabetically or by a party's best first.
   - [First preferences](/statewide/first-preferences/): each candidate's votes, share and swing from 2022 by district or by voting centre and vote type, or each one's leading candidate or biggest gain or loss.
-  - [Maps](/statewide/map/): election-day voting centre catchments or whole districts, shaded by leading party, a party's share or swing, or the biggest gain or loss.
+  - [Maps](/statewide/map/): election-day voting centre catchments or whole districts, shaded by leading party, a party's share or swing, or the biggest gain or loss; or districts by their two-candidate-preferred leader.
   - [Swings](/statewide/swing/): each candidate's swing by voting centre or district, against their party's 2022 share or another party's 2026 share.
+  - [Two-candidate preferred](/statewide/two-candidate-preferred/): each district's 2CP leader and margin, and districts ahead by party beside its first preference share.
 
 <!-- Links are root-absolute: Evidence prefixes the base path to every markdown href, relative ones included. -->
 
