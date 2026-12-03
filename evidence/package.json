@@ -14,6 +14,7 @@
     "@evidence-dev/core-components": "^5.4.2",
     "@evidence-dev/evidence": "^40.1.8",
     "@evidence-dev/sqlite": "^2.0.9",
+    "@luomus/leaflet-smooth-wheel-zoom": "^1.0.0",
     "leaflet": "^1.9.4",
     "typescript": "^5.4.2"
   }

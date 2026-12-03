@@ -52,7 +52,9 @@
 
 	async function init() {
 		L = await import('leaflet');
-		map = L.map(el, { preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 120 });
+		// Leaflet 1.9 wheel-zooms in steps and drops input that arrives mid-animation; the plugin eases instead.
+		await import('@luomus/leaflet-smooth-wheel-zoom');
+		map = L.map(el, { preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5, scrollWheelZoom: false, smoothWheelZoom: true });
 		// CARTO, Evidence's default basemap, now needs an API key.
 		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; results and 2022 centres: &copy; Victorian Electoral Commission; boundaries: Electoral Boundaries Commission; addresses: G-NAF',
