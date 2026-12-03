@@ -1,10 +1,10 @@
 section,venue,"SETTLE, Michaela","MUIR, Emma",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-03T15:15:05,Australian Labor Party,Liberal,,,
-,Total two candidate preferred votes,16561,27057,3,3124,46745
+updated,2026-12-03T16:00:05,Australian Labor Party,Liberal,,,
+,Total two candidate preferred votes,16908,27654,3,3147,47712
 Ordinary votes,Bacchus Marsh,405,667,0,66,1138
 Ordinary votes,Bacchus Marsh Central,377,660,0,94,1131
 Ordinary votes,Ballan,432,839,0,104,1375
-Ordinary votes,Ballarat,231,146,0,37,414
+Ordinary votes,Ballarat,230,146,0,39,415
 Ordinary votes,Ballarat City,32,34,0,12,78
 Ordinary votes,Black Hill,80,80,0,10,170
 Ordinary votes,Bungaree,62,266,0,21,349
@@ -29,7 +29,7 @@ Ordinary votes,Rokewood,27,139,0,14,180
 Ordinary votes,Teesdale,329,690,0,64,1083
 Ordinary votes,The Stockade,440,294,0,50,784
 Ordinary votes,Warrenheip,193,431,0,51,675
-Ordinary votes,Ordinary votes total,6674,10028,0,1211,17913
+Ordinary votes,Ordinary votes total,6673,10028,0,1213,17914
 Early voting centres,Eureka - EVC 1,2946,6901,0,754,10601
 Early voting centres,Eureka - EVC 2,2929,3692,2,472,7095
 Early voting centres,Wendouree - EVC 1,1069,1664,1,218,2952
@@ -39,6 +39,6 @@ Early voting centres,Other early votes,824,1051,0,165,2040
 Early voting centres,Early votes total,8812,14790,3,1825,25430
 Declaration votes,Absent votes,4,5,0,0,9
 Declaration votes,Marked as voted votes,0,0,0,0,0
-Declaration votes,Postal votes,1071,2234,0,88,3393
+Declaration votes,Postal votes,1419,2831,0,109,4359
 Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,1075,2239,0,88,3402
+Declaration votes,Declaration votes total,1423,2836,0,109,4368
