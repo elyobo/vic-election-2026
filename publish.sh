@@ -52,9 +52,15 @@ trap 'rm -rf "$d"' EXIT
 GIT_INDEX_FILE="$d/index" git -C evidence/build --work-tree=. add -Af .
 tree=$(GIT_INDEX_FILE="$d/index" git write-tree)
 commit=$(git commit-tree "$tree" -m "Site as at $(git rev-parse --short HEAD), $(date -u +%FT%TZ)")
-# The commit shares no history with the last one, so only a bitmap walk leaves out the objects the remote already has.
-compgen -G "$(git rev-parse --git-path objects/pack)/*.bitmap" >/dev/null || git repack -Adbq
-git push -qf "$remote" "$commit:refs/heads/gh-pages"
+# Alone, the orphan shares no history with the remote, so git would send every file. The same tree on top of the last
+# site, pushed with it, makes git send only what changed; that branch is then deleted so the old site can be collected.
+if base=$(git rev-parse -q --verify "$remote/gh-pages"); then
+  git push -qf --atomic "$remote" "$(git commit-tree "$tree" -p "$base" -m "Delta for $commit"):refs/heads/gh-pages-delta" \
+    "$commit:refs/heads/gh-pages"
+  git push -q "$remote" :refs/heads/gh-pages-delta
+else
+  git push -qf "$remote" "$commit:refs/heads/gh-pages"
+fi
 
 step "Done"
 if [ "$crawl" = 3 ]; then
