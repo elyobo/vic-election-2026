@@ -1,10 +1,10 @@
 section,venue,"BYRNES, Paul","BUSBRIDGE, Rachel",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-08T10:15:04,Liberal,The Greens,,,
-,Total two candidate preferred votes,26767,18475,0,1598,46840
+updated,2026-12-08T11:15:04,Liberal,The Greens,,,
+,Total two candidate preferred votes,26772,18475,1,1601,46849
 Ordinary votes,Apollo Parkways,67,33,0,0,100
-Ordinary votes,Diamond Creek,1102,934,0,88,2124
+Ordinary votes,Diamond Creek,1102,933,1,89,2125
 Ordinary votes,Diamond Creek East,419,356,0,17,792
-Ordinary votes,Eltham,612,769,0,50,1431
+Ordinary votes,Eltham,612,768,0,51,1431
 Ordinary votes,Eltham East,608,781,0,40,1429
 Ordinary votes,Eltham North,308,325,0,21,654
 Ordinary votes,Eltham Woods,178,141,0,10,329
@@ -19,7 +19,7 @@ Ordinary votes,Plenty,58,31,0,5,94
 Ordinary votes,Research,679,601,0,35,1315
 Ordinary votes,Sherbourne,408,426,0,21,855
 Ordinary votes,Wattle Glen,394,313,0,31,738
-Ordinary votes,Ordinary votes total,8142,7411,0,541,16094
+Ordinary votes,Ordinary votes total,8142,7409,1,543,16095
 Early voting centres,Bundoora - EVC 1,1925,1032,0,205,3162
 Early voting centres,Eltham - EVC 1,3402,2351,0,194,5947
 Early voting centres,Eltham - EVC 2,5393,3974,0,276,9643
@@ -29,6 +29,6 @@ Early voting centres,Other early votes,764,481,0,67,1312
 Early voting centres,Early votes total,12583,8323,0,794,21700
 Declaration votes,Absent votes,1051,988,0,103,2142
 Declaration votes,Marked as voted votes,0,0,0,0,0
-Declaration votes,Postal votes,4991,1753,0,160,6904
+Declaration votes,Postal votes,4996,1755,0,161,6912
 Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,6042,2741,0,263,9046
+Declaration votes,Declaration votes total,6047,2743,0,264,9054
