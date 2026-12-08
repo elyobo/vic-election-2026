@@ -1,6 +1,6 @@
 section,venue,"TOLLEY, Lula","RIORDAN, Richard","HUSSEIN, Hutch","HOLDEN, Jesse","CARBINS, Brenton","MALCOLM, Anna","COLLA, Vince",Informal votes,Total votes polled
-updated,2026-12-08T14:45:11,Victorian Socialists,Liberal,Australian Labor Party,The Greens,Citizens Party,One Nation Victoria,Family First,,
-,Total first preference votes,1302,20586,6516,9183,284,9958,780,2268,50877
+updated,2026-12-08T21:00:11,Victorian Socialists,Liberal,Australian Labor Party,The Greens,Citizens Party,One Nation Victoria,Family First,,
+,Total first preference votes,1316,20654,6557,9252,284,10039,805,2289,51196
 Ordinary votes,Aireys Inlet,20,155,128,218,2,36,2,20,581
 Ordinary votes,Anglesea,36,265,160,309,1,83,9,49,912
 Ordinary votes,Apollo Bay,34,274,130,285,2,136,10,47,918
@@ -17,23 +17,23 @@ Ordinary votes,Cressy,1,78,11,13,3,23,1,9,139
 Ordinary votes,Deans Marsh,8,56,29,74,0,27,1,17,212
 Ordinary votes,Derrinallum,6,195,39,40,11,145,9,42,487
 Ordinary votes,Ecklin,6,153,19,13,0,72,9,13,285
-Ordinary votes,Elliminyt,22,364,76,107,6,247,27,41,890
+Ordinary votes,Elliminyt,22,363,77,106,6,248,27,41,890
 Ordinary votes,Forrest,7,40,31,71,0,19,7,3,178
 Ordinary votes,Gellibrand River,7,52,33,51,4,34,5,20,206
 Ordinary votes,Irrewillipe East,2,100,7,18,2,43,1,10,183
 Ordinary votes,Lavers Hill,8,33,18,42,0,29,1,7,138
-Ordinary votes,Lorne,16,223,84,113,0,29,6,31,502
+Ordinary votes,Lorne,16,222,84,112,0,29,6,32,501
 Ordinary votes,Memorial Square,15,172,41,75,0,115,17,26,461
-Ordinary votes,Port Campbell,7,128,27,60,0,73,6,29,330
-Ordinary votes,Scotts Creek,8,245,42,41,3,134,3,39,515
+Ordinary votes,Port Campbell,7,129,27,60,0,73,6,30,332
+Ordinary votes,Scotts Creek,9,244,42,41,3,134,3,39,515
 Ordinary votes,Simpson,2,153,7,12,1,133,5,17,330
-Ordinary votes,Torquay,21,260,102,236,6,118,10,47,800
-Ordinary votes,Torquay East,47,343,134,285,3,135,10,32,989
-Ordinary votes,Torquay North,62,402,232,425,7,190,18,58,1394
-Ordinary votes,Winchelsea,34,362,166,166,7,370,18,86,1209
-Ordinary votes,Winchelsea South,15,84,23,36,1,61,2,7,229
+Ordinary votes,Torquay,21,261,102,234,6,119,10,47,800
+Ordinary votes,Torquay East,47,343,135,284,3,135,10,32,989
+Ordinary votes,Torquay North,62,398,235,424,6,190,18,59,1392
+Ordinary votes,Winchelsea,34,363,166,166,7,370,18,86,1210
+Ordinary votes,Winchelsea South,15,83,23,37,1,61,2,7,229
 Ordinary votes,Wiridjil,0,59,11,15,0,60,6,13,164
-Ordinary votes,Ordinary votes total,526,6722,2201,3380,91,3779,310,1012,18021
+Ordinary votes,Ordinary votes total,527,6717,2206,3375,90,3781,310,1015,18021
 Early voting centres,Polwarth - EVC 1,162,4316,1009,870,69,2309,137,438,9310
 Early voting centres,Polwarth - EVC 2,237,4792,1887,2781,50,1630,127,371,11875
 Early voting centres,Polwarth - MEVC,7,102,52,24,1,22,1,10,219
@@ -42,5 +42,5 @@ Early voting centres,Early votes total,550,10736,3432,4506,140,4767,325,1050,255
 Declaration votes,Absent votes,90,579,199,470,15,481,38,99,1971
 Declaration votes,Marked as voted votes,2,2,0,3,0,0,1,0,8
 Declaration votes,Postal votes,134,2547,684,824,38,931,106,107,5371
-Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,226,3128,883,1297,53,1412,145,206,7350
+Declaration votes,Provisional votes,13,73,36,74,1,79,25,18,319
+Declaration votes,Declaration votes total,239,3201,919,1371,54,1491,170,224,7669

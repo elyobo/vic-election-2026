@@ -1,6 +1,6 @@
 section,venue,"COOPER, Guy","BENHAM, Jade",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-08T14:45:08,One Nation Victoria,The Nationals,,,
-,Total two candidate preferred votes,17057,22231,0,2327,41615
+updated,2026-12-08T21:00:09,One Nation Victoria,The Nationals,,,
+,Total two candidate preferred votes,17093,22267,0,2336,41696
 Ordinary votes,Berriwillock,32,50,0,2,84
 Ordinary votes,Beulah,99,78,0,11,188
 Ordinary votes,Birchip,222,266,0,35,523
@@ -36,13 +36,13 @@ Ordinary votes,Wemen,17,25,0,2,44
 Ordinary votes,Woomelang,70,91,0,5,166
 Ordinary votes,Wycheproof,150,269,0,30,449
 Ordinary votes,Ordinary votes total,6468,7801,0,947,15216
-Early voting centres,Mildura - EVC 1,3034,5071,0,433,8538
+Early voting centres,Mildura - EVC 1,3035,5071,0,433,8539
 Early voting centres,Mildura - EVC 2,5563,6114,0,710,12387
 Early voting centres,Mildura - MEVC,176,364,0,40,580
 Early voting centres,Other early votes,492,653,0,72,1217
-Early voting centres,Early votes total,9265,12202,0,1255,22722
+Early voting centres,Early votes total,9266,12202,0,1255,22723
 Declaration votes,Absent votes,264,315,0,42,621
-Declaration votes,Marked as voted votes,0,0,0,0,0
+Declaration votes,Marked as voted votes,1,2,0,0,3
 Declaration votes,Postal votes,1060,1913,0,83,3056
-Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,1324,2228,0,125,3677
+Declaration votes,Provisional votes,34,34,0,9,77
+Declaration votes,Declaration votes total,1359,2264,0,134,3757

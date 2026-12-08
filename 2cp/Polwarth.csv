@@ -1,6 +1,6 @@
 section,venue,"RIORDAN, Richard","HOLDEN, Jesse",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-08T14:45:11,Liberal,The Greens,,,
-,Total two candidate preferred votes,29494,18126,15,2240,49875
+updated,2026-12-08T21:00:11,Liberal,The Greens,,,
+,Total two candidate preferred votes,29660,18251,22,2261,50194
 Ordinary votes,Aireys Inlet,194,367,0,20,581
 Ordinary votes,Anglesea,303,559,1,49,912
 Ordinary votes,Apollo Bay,403,468,0,47,918
@@ -17,23 +17,23 @@ Ordinary votes,Cressy,103,27,0,9,139
 Ordinary votes,Deans Marsh,81,114,0,17,212
 Ordinary votes,Derrinallum,343,100,2,42,487
 Ordinary votes,Ecklin,230,42,0,13,285
-Ordinary votes,Elliminyt,631,218,0,41,890
+Ordinary votes,Elliminyt,630,217,2,41,890
 Ordinary votes,Forrest,65,110,0,3,178
 Ordinary votes,Gellibrand River,85,101,0,20,206
 Ordinary votes,Irrewillipe East,140,33,0,10,183
 Ordinary votes,Lavers Hill,62,69,0,7,138
-Ordinary votes,Lorne,263,208,0,31,502
+Ordinary votes,Lorne,262,207,0,32,501
 Ordinary votes,Memorial Square,282,153,0,26,461
-Ordinary votes,Port Campbell,206,95,0,29,330
-Ordinary votes,Scotts Creek,372,104,0,39,515
+Ordinary votes,Port Campbell,207,95,0,30,332
+Ordinary votes,Scotts Creek,371,104,1,39,515
 Ordinary votes,Simpson,274,39,0,17,330
-Ordinary votes,Torquay,379,374,0,47,800
-Ordinary votes,Torquay East,485,472,0,32,989
-Ordinary votes,Torquay North,604,732,0,58,1394
-Ordinary votes,Winchelsea,732,391,0,86,1209
-Ordinary votes,Winchelsea South,143,79,0,7,229
+Ordinary votes,Torquay,380,372,1,47,800
+Ordinary votes,Torquay East,485,471,1,32,989
+Ordinary votes,Torquay North,600,731,2,59,1392
+Ordinary votes,Winchelsea,733,391,0,86,1210
+Ordinary votes,Winchelsea South,142,80,0,7,229
 Ordinary votes,Wiridjil,119,32,0,13,164
-Ordinary votes,Ordinary votes total,10512,6483,14,1012,18021
+Ordinary votes,Ordinary votes total,10507,6478,21,1015,18021
 Early voting centres,Polwarth - EVC 1,6002,2870,0,438,9310
 Early voting centres,Polwarth - EVC 2,6500,5003,1,371,11875
 Early voting centres,Polwarth - MEVC,135,74,0,10,219
@@ -42,5 +42,5 @@ Early voting centres,Early votes total,14974,9481,1,1050,25506
 Declaration votes,Absent votes,1030,842,0,99,1971
 Declaration votes,Marked as voted votes,0,0,0,0,0
 Declaration votes,Postal votes,2978,1320,0,79,4377
-Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,4008,2162,0,178,6348
+Declaration votes,Provisional votes,171,130,0,18,319
+Declaration votes,Declaration votes total,4179,2292,0,196,6667

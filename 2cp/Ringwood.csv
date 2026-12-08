@@ -1,6 +1,6 @@
 section,venue,"HALSE, Rachel","McGOWAN, Nick",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-08T14:45:11,Australian Labor Party,Liberal,,,
-,Total two candidate preferred votes,19612,29082,0,2367,51061
+updated,2026-12-08T21:00:12,Australian Labor Party,Liberal,,,
+,Total two candidate preferred votes,19752,29251,0,2373,51376
 Ordinary votes,Antonio Park,300,388,0,27,715
 Ordinary votes,Blackburn,93,97,0,7,197
 Ordinary votes,Blackburn Lake,518,563,0,39,1120
@@ -34,8 +34,8 @@ Early voting centres,Warrandyte - EVC 2,1251,2252,0,208,3711
 Early voting centres,Ringwood - MEVC,82,58,0,9,149
 Early voting centres,Other early votes,1169,2011,0,228,3408
 Early voting centres,Early votes total,9084,14353,0,1235,24672
-Declaration votes,Absent votes,785,928,0,150,1863
-Declaration votes,Marked as voted votes,0,0,0,0,0
+Declaration votes,Absent votes,785,930,0,150,1865
+Declaration votes,Marked as voted votes,5,2,0,0,7
 Declaration votes,Postal votes,2701,5281,0,239,8221
-Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,3486,6209,0,389,10084
+Declaration votes,Provisional votes,135,165,0,6,306
+Declaration votes,Declaration votes total,3626,6378,0,395,10399

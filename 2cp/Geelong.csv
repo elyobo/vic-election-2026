@@ -1,13 +1,13 @@
 section,venue,"POBJOY, Andy","COUZENS, Christine",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-08T14:45:04,Liberal,Australian Labor Party,,,
-,Total two candidate preferred votes,22210,16293,0,1970,40473
-Ordinary votes,Bannockburn,901,423,0,74,1398
+updated,2026-12-08T21:00:05,Liberal,Australian Labor Party,,,
+,Total two candidate preferred votes,26356,19487,7,2365,48215
+Ordinary votes,Bannockburn,894,423,0,82,1399
 Ordinary votes,Bannockburn West,524,273,0,32,829
 Ordinary votes,Barwon,324,363,0,23,710
 Ordinary votes,Belmont,72,93,0,17,182
 Ordinary votes,Belmont North,255,259,0,27,541
 Ordinary votes,Belmont South,72,79,0,8,159
-Ordinary votes,Britannia,244,294,0,39,577
+Ordinary votes,Britannia,244,294,2,39,579
 Ordinary votes,Chilwell,682,456,0,59,1197
 Ordinary votes,Fyans Park,243,141,0,6,390
 Ordinary votes,Gateway,162,114,0,20,296
@@ -24,18 +24,18 @@ Ordinary votes,Oberon,106,147,0,14,267
 Ordinary votes,Rollins,29,14,0,3,46
 Ordinary votes,Shannon,544,467,0,53,1064
 Ordinary votes,St Helens,39,31,0,0,70
-Ordinary votes,Thomson,153,201,0,32,386
-Ordinary votes,Ordinary votes total,7187,6182,0,792,14161
-Early voting centres,Geelong - EVC 1,0,0,0,0,0
+Ordinary votes,Thomson,153,201,1,32,387
+Ordinary votes,Ordinary votes total,7180,6182,3,800,14165
+Early voting centres,Geelong - EVC 1,4098,3174,0,398,7670
 Early voting centres,Geelong - EVC 2,882,775,0,65,1722
-Early voting centres,Geelong - EVC 3,2114,1327,0,137,3578
-Early voting centres,Geelong - EVC 4,2091,1470,0,184,3745
-Early voting centres,Geelong - EVC 5,3623,2339,0,250,6212
+Early voting centres,Geelong - EVC 3,2118,1327,4,133,3582
+Early voting centres,Geelong - EVC 4,2094,1465,0,178,3737
+Early voting centres,Geelong - EVC 5,3624,2341,0,247,6212
 Early voting centres,Geelong - MEVC,167,144,0,32,343
-Early voting centres,Other early votes,2422,1619,0,253,4294
-Early voting centres,Early votes total,11299,7674,0,921,19894
+Early voting centres,Other early votes,2424,1621,0,253,4298
+Early voting centres,Early votes total,15407,10847,4,1306,27564
 Declaration votes,Absent votes,487,432,0,82,1001
-Declaration votes,Marked as voted votes,0,0,0,0,0
-Declaration votes,Postal votes,3237,2005,0,175,5417
+Declaration votes,Marked as voted votes,2,1,0,1,4
+Declaration votes,Postal votes,3280,2025,0,176,5481
 Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,3724,2437,0,257,6418
+Declaration votes,Declaration votes total,3769,2458,0,259,6486

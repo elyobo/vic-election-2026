@@ -1,28 +1,28 @@
 section,venue,"THISTLETON, Rebecca","PETTIT, Libby",Miss-sorts,Informal votes,Total votes polled
-updated,2026-12-08T14:45:13,Australian Labor Party,Liberal,,,
-,Total two candidate preferred votes,20809,31675,0,2640,55124
-Ordinary votes,Armstrong Creek,660,866,0,95,1621
-Ordinary votes,Armstrong Creek East,759,808,0,115,1682
-Ordinary votes,Belmont,291,247,0,29,567
+updated,2026-12-08T21:00:13,Australian Labor Party,Liberal,,,
+,Total two candidate preferred votes,20818,31670,12,2632,55132
+Ordinary votes,Armstrong Creek,664,870,0,89,1623
+Ordinary votes,Armstrong Creek East,759,808,1,113,1681
+Ordinary votes,Belmont,291,243,2,29,565
 Ordinary votes,Belmont North,127,132,0,18,277
 Ordinary votes,Belmont South,22,16,0,5,43
-Ordinary votes,Belmont West,425,499,0,38,962
+Ordinary votes,Belmont West,425,497,0,38,960
 Ordinary votes,Freshwater Creek,71,59,0,11,141
 Ordinary votes,Fyans Park,27,51,0,3,81
-Ordinary votes,Grovedale,564,672,0,99,1335
-Ordinary votes,Grovedale Central,375,433,0,58,866
+Ordinary votes,Grovedale,566,668,1,99,1334
+Ordinary votes,Grovedale Central,374,432,4,58,868
 Ordinary votes,Grovedale East,362,487,0,63,912
-Ordinary votes,Highton,599,868,0,88,1555
+Ordinary votes,Highton,598,869,1,87,1555
 Ordinary votes,Highton North,602,897,0,73,1572
 Ordinary votes,Mandama,669,471,0,67,1207
 Ordinary votes,Moriac,130,294,0,28,452
 Ordinary votes,Mount Duneed,282,438,0,36,756
-Ordinary votes,Mount Duneed Central,595,913,0,69,1577
+Ordinary votes,Mount Duneed Central,595,913,3,69,1580
 Ordinary votes,Oberon,40,31,0,3,74
 Ordinary votes,Torquay East,27,25,0,5,57
 Ordinary votes,Waurn Ponds,77,87,0,9,173
 Ordinary votes,Waurn Ponds West,128,302,0,12,442
-Ordinary votes,Ordinary votes total,6832,8596,0,924,16352
+Ordinary votes,Ordinary votes total,6836,8590,12,915,16353
 Early voting centres,Geelong - EVC 2,2332,3621,0,309,6262
 Early voting centres,Geelong - EVC 3,535,791,0,53,1379
 Early voting centres,Geelong - EVC 4,2538,4650,0,377,7565
@@ -32,7 +32,7 @@ Early voting centres,South Barwon - MEVC,153,259,0,18,430
 Early voting centres,Other early votes,1255,1945,0,186,3386
 Early voting centres,Early votes total,10603,17505,0,1409,29517
 Declaration votes,Absent votes,913,719,0,110,1742
-Declaration votes,Marked as voted votes,0,0,0,0,0
+Declaration votes,Marked as voted votes,5,1,0,1,7
 Declaration votes,Postal votes,2461,4855,0,197,7513
 Declaration votes,Provisional votes,0,0,0,0,0
-Declaration votes,Declaration votes total,3374,5574,0,307,9255
+Declaration votes,Declaration votes total,3379,5575,0,308,9262
