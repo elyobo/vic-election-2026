@@ -1,6 +1,6 @@
 section,venue,"BUTLER, Kieran","HYSLOP, Karen","KEALY, Emma","PAVLOVICH, Sue","ELMES, Lee","PARTRIDGE, Andrew","DOWNEY, Jos","MORAN, Jeff",Informal votes,Total votes polled
-updated,2026-12-08T12:15:07,,Australian Democrats,The Nationals,Australian Labor Party,Ann,One Nation Victoria,Victorian Socialists,The Greens,,
-,Total first preference votes,866,776,18721,3615,993,14705,525,3639,3006,46846
+updated,2026-12-08T13:30:07,,Australian Democrats,The Nationals,Australian Labor Party,Ann,One Nation Victoria,Victorian Socialists,The Greens,,
+,Total first preference votes,866,777,18731,3620,995,14710,527,3641,3005,46872
 Ordinary votes,Antwerp,0,1,23,3,3,32,0,2,5,69
 Ordinary votes,Apsley,2,2,141,11,5,79,1,10,15,266
 Ordinary votes,Balmoral,4,1,78,18,1,51,2,14,8,177
@@ -18,15 +18,15 @@ Ordinary votes,Edenhope,7,3,195,36,6,205,7,37,39,535
 Ordinary votes,Glenorchy,0,7,34,9,1,32,0,3,3,89
 Ordinary votes,Glenthompson,2,0,50,3,1,35,2,15,7,115
 Ordinary votes,Goroke,2,1,96,6,0,92,2,5,13,217
-Ordinary votes,Great Western,7,15,87,20,4,102,4,15,13,267
-Ordinary votes,Halls Gap,1,8,63,16,1,53,5,68,13,228
-Ordinary votes,Hamilton Central,12,2,141,33,18,120,6,49,29,410
+Ordinary votes,Great Western,7,15,87,20,4,101,4,16,13,267
+Ordinary votes,Halls Gap,1,8,63,16,1,53,6,68,12,228
+Ordinary votes,Hamilton Central,11,2,141,33,18,120,6,49,30,410
 Ordinary votes,Hamilton East,35,12,397,93,29,310,8,110,79,1073
 Ordinary votes,Harrow,3,3,97,4,5,48,2,7,6,175
-Ordinary votes,Horsham Central,18,15,296,57,24,309,12,93,69,893
+Ordinary votes,Horsham Central,19,16,292,60,24,311,11,93,67,893
 Ordinary votes,Horsham East,24,16,364,73,24,343,13,88,90,1035
 Ordinary votes,Horsham North,7,4,164,31,23,185,8,52,28,502
-Ordinary votes,Horsham West,19,11,288,74,32,297,16,106,49,892
+Ordinary votes,Horsham West,19,11,288,74,32,297,16,107,49,893
 Ordinary votes,Jeparit,4,0,70,22,3,80,2,10,26,217
 Ordinary votes,Kaniva,3,2,266,20,11,139,3,24,26,494
 Ordinary votes,Laharum,0,2,23,9,0,18,1,15,1,69
@@ -52,7 +52,7 @@ Ordinary votes,Tatyoon,0,0,16,0,1,11,0,2,1,31
 Ordinary votes,Toolondo,0,0,33,2,0,15,1,2,0,53
 Ordinary votes,Warracknabeal,14,11,386,50,37,432,9,44,95,1078
 Ordinary votes,Willaura,4,3,85,21,2,60,1,15,7,198
-Ordinary votes,Ordinary votes total,365,381,7248,1477,435,6637,236,1671,1501,19951
+Ordinary votes,Ordinary votes total,365,382,7244,1480,435,6638,236,1673,1499,19952
 Early voting centres,Lowan - EVC 1,113,90,4857,663,176,3689,99,691,601,10979
 Early voting centres,Lowan - EVC 2,167,89,3167,655,194,1696,74,502,393,6937
 Early voting centres,Ripon - EVC 1,44,70,510,160,31,595,11,158,139,1718
@@ -61,6 +61,6 @@ Early voting centres,Other early votes,52,28,473,148,33,456,25,199,111,1525
 Early voting centres,Early votes total,398,291,9187,1679,439,6524,209,1566,1289,21582
 Declaration votes,Absent votes,37,15,270,72,35,318,29,103,101,980
 Declaration votes,Marked as voted votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Postal votes,66,89,2016,387,84,1226,51,299,115,4333
+Declaration votes,Postal votes,66,89,2030,389,86,1230,53,299,116,4358
 Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,103,104,2286,459,119,1544,80,402,216,5313
+Declaration votes,Declaration votes total,103,104,2300,461,121,1548,82,402,217,5338
