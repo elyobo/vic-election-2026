@@ -2,13 +2,15 @@
 	Election-day voting centres as Voronoi cells (static/cells.geojson, from seeds/cells.py), with level="point" as dots
 	sized by formal votes (static/points.geojson, from seeds/points.py), or with level="district" as districts
 	(static/districts.geojson, from seeds/districts.py), or with level="tcp" as districts on the two-candidate-preferred
-	(2CP) count, which has no 2022 comparison. District boundaries are outlined at every level.
+	(2CP) count, which has no 2022 comparison. District boundaries are outlined at every level. Tooltips add the other
+	count where it has votes: 2CP under first preferences, and first preferences under 2CP.
 	Shades each area by the winning candidate's party colour, or by one party's share (or swing since 2022) when
 	`party` is set; intensity follows share, as in the results table. `party` '+' or '-' shades by the party colour of
 	the candidate who gained or lost most since 2022, intensity following the swing.
 	data: rows of district, venue, candidate, party, colour, votes, formal, prior_venue, prior_formal, prior_votes.
 	districtData: rows of district, candidate, party, colour, votes, formal, venues_reporting, venues, prior_formal, prior_votes.
-	tcpData: rows of district, candidate, party, colour, votes, formal (both candidates' votes).
+	tcpData: rows of district, section, venue, candidate, party, colour, votes, tcp_votes (both candidates' votes), as in
+	sources/vec/tcp_results.sql; the district's own rows have a null section.
 -->
 <script>
 	import { onMount } from 'svelte';
@@ -105,7 +107,7 @@
 
 	$: load(data, (r) => (rows = r), () => data);
 	$: load(districtData, (r) => (districtRows = r), () => districtData);
-	$: load(tcpData, (r) => (tcpRows = r), () => tcpData);
+	$: load(tcpData, (r) => (tcpRows = r.map((x) => ({ ...x, formal: x.tcp_votes }))), () => tcpData);
 	async function load(q, set, current) {
 		await q?.fetch?.();
 		if (q === current()) set(Array.from(q ?? []));
@@ -122,7 +124,11 @@
 			return m;
 		}, {});
 	$: byDistrict = byName(districtRows);
-	$: byTcp = byName(tcpRows);
+	$: byTcp = byName(tcpRows.filter((r) => r.section == null));
+	$: byTcpVenue = tcpRows.reduce((m, r) => {
+		if (r.section === 'Ordinary votes') (m[`${r.district}|${r.venue}`] ??= []).push(r);
+		return m;
+	}, {});
 	// What differs between levels. groups: an area's results, one list of candidate rows per centre (or the district's own).
 	$: centre = {
 		file: '/cells.geojson',
@@ -132,6 +138,7 @@
 		range: { lo: 0.2, hi: 0.6 },
 		unmappedWhy: 'with no location, or outside the district and nearest to none of it',
 		groups: (f) => f.properties.venues.map((v) => byVenue[`${f.properties.district}|${v}`] ?? []),
+		other: { name: '2CP', unit: 'votes', groups: (f) => f.properties.venues.map((v) => byTcpVenue[`${f.properties.district}|${v}`] ?? []) },
 		head: (f) => `<b>${esc(f.properties.venues.join(', '))}</b><br>${esc(f.properties.district)}`,
 		priorAt: (sum) => ` at ${esc(sum.priorVenues.join(', '))}`,
 		noPrior: 'no 2022 centre matched',
@@ -148,6 +155,7 @@
 		// The outline draws the boundaries.
 		stroke: { stroke: false },
 		groups: (f) => [byDistrict[f.properties.district] ?? []],
+		other: { name: '2CP', unit: 'votes', groups: (f) => [byTcp[f.properties.district] ?? []] },
 		head: (f, sum) => `<b>${esc(f.properties.district)}</b>${sum.reporting ? `<br>${sum.reporting}` : ''}`,
 		priorAt: () => '',
 		noPrior: 'no 2022 results',
@@ -169,6 +177,7 @@
 		tcp: {
 			...districtView,
 			groups: (f) => [byTcp[f.properties.district] ?? []],
+			other: { name: 'First preferences', unit: 'formal votes', groups: districtView.groups },
 			unit: '2CP votes',
 			empty: (f) => (byTcp[f.properties.district] ? 'No 2CP votes counted yet' : 'No 2CP count published'),
 			noSwing: true,
@@ -211,13 +220,13 @@
 	// Candidates in an area, summed over the venues sharing a cell's point, each matched to a different 2022 centre.
 	// priorFormal is null unless every venue matched one (or the district has 2022 results), and a candidate's prior is
 	// null unless they (or their party) stood at each.
-	function summarise(f) {
+	function summarise(f, groups = view.groups(f)) {
 		const cands = {};
 		let formal = 0;
 		let priorFormal = 0;
 		const priorVenues = [];
 		let reporting;
-		for (const rs of view.groups(f)) {
+		for (const rs of groups) {
 			formal += rs[0]?.formal ?? 0;
 			priorFormal = rs[0]?.prior_formal == null || priorFormal == null ? null : priorFormal + rs[0].prior_formal;
 			if (rs[0]?.prior_venue != null) priorVenues.push(rs[0].prior_venue);
@@ -266,17 +275,27 @@
 		return sh ? { ...none, fillColor: sh.colour, fillOpacity: sh.s == null ? 1 : opacity(sh.s) } : { ...none, fillOpacity: 0 };
 	}
 
+	function lines(sum, swings) {
+		const ls = sum.cands.slice(0, 4).map((c) => {
+			const s = swings ? swingOf(c, sum) : null;
+			return `${pct(share(c.votes, sum.formal))}${s == null ? '' : ` (${pts(s)})`} ${esc(c.candidate)} (${esc(c.party)})`;
+		});
+		const more = sum.cands.length - ls.length;
+		if (more) ls.push(`+${more} more candidate${more === 1 ? '' : 's'}`);
+		return ls.join('<br>');
+	}
+
+	// Only if every venue in the area has votes in the other count, so it covers the same votes.
+	function other(f) {
+		const groups = view.other.groups(f);
+		if (!groups.every((rs) => rs[0]?.formal)) return '';
+		const sum = summarise(f, groups);
+		return `<br><b>${view.other.name}</b>: ${sum.formal.toLocaleString()} ${view.other.unit}<br>${lines(sum, false)}`;
+	}
+
 	function tooltip(f, sum) {
 		const head = view.head(f, sum);
-		if (!sum.formal) return `${head}<br>${view.empty(f)}`;
-		const lines = sum.cands
-			.slice(0, 4)
-			.map((c) => {
-				const s = swingOf(c, sum);
-				return `${pct(share(c.votes, sum.formal))}${s == null ? '' : ` (${pts(s)})`} ${esc(c.candidate)} (${esc(c.party)})`;
-			});
-		const more = sum.cands.length - lines.length;
-		if (more) lines.push(`+${more} more candidate${more === 1 ? '' : 's'}`);
+		if (!sum.formal) return `${head}<br>${view.empty(f)}${other(f)}`;
 		const since = sum.priorFormal
 			? `; swing in points since 2022${view.priorAt(sum)}`
 			: swinging
@@ -287,7 +306,7 @@
 		const ranked = top
 			? `<br><b>Biggest ${ranking > 0 ? 'gain' : 'loss'}: ${esc(top.candidate)} (${esc(top.party)}) ${pts(swingOf(top, sum))}</b>`
 			: '';
-		return `${head}<br>${sum.formal.toLocaleString()} ${view.unit}${since}${ranked}<br>${lines.join('<br>')}`;
+		return `${head}<br>${sum.formal.toLocaleString()} ${view.unit}${since}${ranked}<br>${lines(sum, true)}${other(f)}`;
 	}
 
 	// Reactive, so the statements using it re-run when the district changes.
