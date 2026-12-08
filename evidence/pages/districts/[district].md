@@ -110,7 +110,7 @@ where section = 'Ordinary votes' and district in (select district from ${info})
 </div>
 
 {#if info[0]}
-<CellMap data={election_day} level={inputs.map_level.value} district={info[0].district} party={inputs.map_party.value} swing={inputs.swing} maxOpacity={inputs.max_opacity} height={480} />
+<CellMap data={election_day} tcpData={tcp} level={inputs.map_level.value} district={info[0].district} party={inputs.map_party.value} swing={inputs.swing} maxOpacity={inputs.max_opacity} height={480} />
 {/if}
 
 ## Competition
