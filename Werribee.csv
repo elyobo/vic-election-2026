@@ -1,6 +1,6 @@
 section,venue,"HOPPER, Paul","KUMAR, Tushar","PATERAS, Paul","CLARK, Reece","EMERSON, Matt","LISTER, John","ORCHARD, Jeremy","MUNRO, Sue","RAIZADA, Monica Sharma","KAYAGURLA, Sandhya",Informal votes,Total votes polled
-updated,2026-12-09T16:00:16,The West Party,The Greens,One Nation Victoria,Liberal,Family First,Australian Labor Party,Labour DLP,Victorian Socialists,,The Republican,,
-,Total first preference votes,4169,5474,12172,13439,1497,11398,380,2758,334,167,4039,55827
+updated,2026-12-09T17:00:15,The West Party,The Greens,One Nation Victoria,Liberal,Family First,Australian Labor Party,Labour DLP,Victorian Socialists,,The Republican,,
+,Total first preference votes,4190,5535,12256,13530,1515,11479,388,2783,336,169,4039,56220
 Ordinary votes,Galvin Park,57,81,154,86,12,156,6,43,2,1,49,647
 Ordinary votes,Glenorden,58,92,188,135,22,211,9,63,8,2,92,880
 Ordinary votes,Iramoo,81,103,237,175,24,198,9,75,6,3,86,997
@@ -23,10 +23,10 @@ Early voting centres,Tarneit - EVC 1,214,194,536,455,80,465,35,106,14,7,268,2374
 Early voting centres,Werribee - EVC 1,1099,928,2728,3348,275,2317,66,460,47,27,873,12168
 Early voting centres,Werribee - EVC 2,992,1359,3280,3958,430,3552,63,858,99,46,1023,15660
 Early voting centres,Werribee - MEVC,31,25,28,54,8,41,2,17,4,0,19,229
-Early voting centres,Other early votes,147,382,630,664,91,471,43,105,26,14,233,2806
-Early voting centres,Early votes total,2483,2888,7202,8479,884,6846,209,1546,190,94,2416,33237
-Declaration votes,Absent votes,65,222,329,190,40,203,15,74,7,4,169,1318
+Early voting centres,Other early votes,147,382,631,664,91,470,43,105,26,14,233,2806
+Early voting centres,Early votes total,2483,2888,7203,8479,884,6845,209,1546,190,94,2416,33237
+Declaration votes,Absent votes,65,222,329,191,40,203,15,74,7,4,169,1319
 Declaration votes,Marked as voted votes,0,0,0,0,0,2,0,0,0,0,0,2
-Declaration votes,Postal votes,515,668,1562,1440,171,1339,42,211,33,19,271,6271
-Declaration votes,Provisional votes,0,0,0,0,0,0,0,0,0,0,0,0
-Declaration votes,Declaration votes total,580,890,1891,1630,211,1544,57,285,40,23,440,7591
+Declaration votes,Postal votes,514,669,1564,1440,171,1340,41,211,33,19,271,6273
+Declaration votes,Provisional votes,22,60,81,90,18,81,9,25,2,2,0,390
+Declaration votes,Declaration votes total,601,951,1974,1721,229,1626,65,310,42,25,440,7984
