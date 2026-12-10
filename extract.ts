@@ -68,7 +68,7 @@ const worker = async () => {
       load(db, parsed, source);
       // A saved page may be older than the snapshot.
       if (source.startsWith("http")) await Bun.write(`data/${dir(parsed.count)}${parsed.district}.csv`, toCsv(published));
-      console.log(`${label(parsed.district, parsed.count)}: ${parsed.columns.length} columns, ${parsed.rows.length} rows, updated ${parsed.updated}`);
+      console.log(`${label(parsed.district, parsed.count)}: ${parsed.columns.length} columns, ${parsed.rows.length} rows, ${parsed.updated ? `updated ${parsed.updated}` : "declared"}`);
     } catch (e) {
       failures.push(job);
       console.error(e instanceof Error && "mismatches" in e ? [String(e), e.mismatches] : String(e));

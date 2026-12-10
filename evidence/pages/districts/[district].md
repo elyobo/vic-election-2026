@@ -6,7 +6,7 @@ hide_toc: true
 {@partial "freshness.md"}
 
 ```sql info
-select r.district, r.formal, q.informal_rate, r.venues_reporting / r.venues as reporting
+select r.district, r.formal, q.informal_rate, r.venues_reporting / r.venues as reporting, q.declared
 from (select distinct district, formal, venues_reporting, venues from vec.district_results where slug = '${params.district}') r
 join vec.district_quality q on q.district = r.district
 ```
@@ -16,6 +16,12 @@ join vec.district_quality q on q.district = r.district
 <DocumentTitle title={info[0]?.district} />
 
 Legislative Assembly results for one district: the two-candidate-preferred count, then first preferences. See [every district](/districts/).
+
+{#if info[0]?.declared}
+
+**Declared.** The VEC has declared this district's result.
+
+{/if}
 
 <BigValue data={info} value=formal title="Formal votes counted" fmt=num0 />
 <BigValue data={info} value=informal_rate title="Informal" fmt=pct1 />

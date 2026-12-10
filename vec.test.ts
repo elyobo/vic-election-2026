@@ -8,6 +8,10 @@ const fixture = await Bun.file(`${import.meta.dir}/fixtures/richmond.htm`).text(
 // Richmond's 2CP page as saved on 2026-12-03.
 const fixture2cp = await Bun.file(`${import.meta.dir}/fixtures/richmond-2cp.htm`).text();
 
+// Kew's pages once declared, saved 2026-12-11: they name the elected member and have no update time.
+const declared = await Bun.file(`${import.meta.dir}/fixtures/kew-declared.htm`).text();
+const declared2cp = await Bun.file(`${import.meta.dir}/fixtures/kew-declared-2cp.htm`).text();
+
 // Grand total first and a section heading, as on the real pages.
 const page = (head: string[], body: string[][], frame = [["Total first preference votes", ...head.map(() => "0")], ["Ordinary votes", ...head.map(() => "")]]) => `
   <h1>Testville District results by voting centre</h1><p>Last updated: Monday, 2 March 2026 17:04:00</p>
@@ -121,6 +125,49 @@ describe("2CP (Richmond fixture)", () => {
   test("survives the CSV round trip", async () => {
     const p = await parse(fixture2cp);
     expect(fromCsv(p.district, toCsv(p), "2cp")).toEqual(p);
+  });
+});
+
+describe("declared district (Kew fixtures)", () => {
+  test("parses both counts with no update time", async () => {
+    expect(await parse(declared)).toMatchObject({ district: "Kew", count: "first", updated: null });
+    expect(await parse(declared2cp)).toMatchObject({ district: "Kew", count: "2cp", updated: null });
+  });
+
+  test("an elected member marks it declared, in any case, even with an update time", async () => {
+    const both = declared.replace("<h2>Elected member</h2>", "<p>Last updated: Monday, 2 March 2026 17:04:00</p><h2>ELECTED MEMBER</h2>");
+    expect(both).not.toBe(declared);
+    expect((await parse(both)).updated).toBeNull();
+  });
+
+  test("a page with neither an update time nor an elected member is rejected", () =>
+    expect(parse(declared.replace(/<h2>Elected member<\/h2>/, "<h2>Elected</h2>"))).rejects.toThrow('no "Last updated" time'));
+
+  test("survives the CSV round trip", async () => {
+    const p = await parse(declared);
+    expect(fromCsv(p.district, toCsv(p))).toEqual(p);
+  });
+
+  test("loads with no update time; freshness and quality count it as declared, not updated", async () => {
+    const db = open();
+    load(db, repair(await parse(declared), nominations), "fixture");
+    load(db, repair(await parse(declared2cp), nominations), "fixture");
+    expect(db.query("SELECT updated, updated_utc FROM districts").get()).toEqual({ updated: null, updated_utc: null });
+    const freshness = await Bun.file(`${import.meta.dir}/evidence/sources/vec/freshness.sql`).text();
+    // Every district declared: no update times, and no districts still being updated.
+    expect(db.query(freshness).get()).toMatchObject({
+      results_updated: null, oldest_district_update: null, oldest_tcp_update: null, districts: 0, tcp_districts: 0, declared: 1,
+    });
+    load(db, repair(await parse(fixture), nominations), "fixture");
+    expect(db.query(freshness).get()).toMatchObject({
+      results_updated: "2026-11-28T17:00:57Z", oldest_district_update: "2026-11-28T17:00:57Z", oldest_tcp_update: null,
+      districts: 1, tcp_districts: 0, declared: 1,
+    });
+    const quality = await Bun.file(`${import.meta.dir}/evidence/sources/vec/district_quality.sql`).text();
+    expect(db.query(`SELECT district, updated, declared FROM (${quality}) ORDER BY district`).all()).toEqual([
+      { district: "Kew", updated: "declared", declared: 1 },
+      { district: "Richmond", updated: "29/11 04:00", declared: 0 },
+    ]);
   });
 });
 
@@ -521,8 +568,8 @@ describe("extract.ts fallback", () => {
   } });
   const cwd = `${Bun.env.TMPDIR ?? "/tmp"}/extract-${process.pid}`;
   // Async: spawnSync would block the server in this process.
-  const run = async (interval = "0") => {
-    const p = Bun.spawn(["bun", `${import.meta.dir}/extract.ts`, "Richmond"], {
+  const run = async (interval = "0", district = "Richmond") => {
+    const p = Bun.spawn(["bun", `${import.meta.dir}/extract.ts`, district], {
       cwd, env: { ...Bun.env, VEC_BASE: server.url.href.replace(/\/$/, ""), DB: ":memory:", VEC_INTERVAL_MS: interval }, stderr: "pipe", stdout: "pipe",
     });
     return { code: await p.exited, err: await new Response(p.stderr).text(), out: await new Response(p.stdout).text() };
@@ -575,6 +622,15 @@ describe("extract.ts fallback", () => {
     page = null;
     expect(await run()).toMatchObject({ code: 3, err: expect.stringContaining("HTTP 404") });
     page = fixture;
+  });
+
+  test("a declared district loads and is snapshotted with no update time", async () => {
+    [page, page2cp] = [declared, declared2cp];
+    expect(await run("0", "Kew")).toMatchObject({ code: 0, out: expect.stringContaining("Kew: 12 columns, 33 rows, declared") });
+    expect(fromCsv("Kew", await Bun.file(`${cwd}/data/Kew.csv`).text())).toEqual(await parse(declared));
+    [page, page2cp] = ["junk", "junk"];
+    expect(await run("0", "Kew")).toMatchObject({ code: 3, out: expect.stringContaining("1 districts loaded, 1 with 2CP") });
+    [page, page2cp] = [fixture, null];
   });
 
   test("requests are paced", async () => {

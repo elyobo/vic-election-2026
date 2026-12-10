@@ -83,6 +83,7 @@ const isTotal = (section: string | null, name: string) => section === null || na
 export async function parse(html: string): Promise<Parsed> {
   let title = "";
   let updated: string | null = null;
+  let declared = false;
   const columns: Omit<Column, "kind">[] = [];
   const raw: string[][] = [];
   let row: string[] = [];
@@ -95,6 +96,7 @@ export async function parse(html: string): Promise<Parsed> {
   await new HTMLRewriter()
     .on("h1", capture((s) => { title ||= s; }))
     .on("p", capture((s) => { if (s.startsWith("Last updated:")) updated ??= isoLocal(s); }))
+    .on("h2", capture((s) => { declared ||= /^elected member$/i.test(s); }))
     .on("table thead th a", capture((s) => { columns.push({ name: s, affiliation: null }); }))
     .on("table thead th div div", capture((s) => { columns.at(-1)!.affiliation = s || null; }))
     .on("table tbody tr", { element(el) { row = []; el.onEndTag(() => { raw.push(row); }); } })
@@ -107,6 +109,9 @@ export async function parse(html: string): Promise<Parsed> {
   if (!district) throw new Error(`not a district-by-voting-centre page (h1: ${JSON.stringify(title)})`);
   const count: Count = type.toUpperCase() === "2CP" ? "2cp" : "first";
   if (columns.length < 3) throw new Error(`${district}: no results table found`);
+  // A declared district's page names the elected member and drops its update time; a null time is how it's marked.
+  if (declared) updated = null;
+  else if (!updated) throw new Error(`${district}: no "Last updated" time`);
   columns.shift(); // blank corner cell
 
   const rows: Row[] = [];
@@ -132,7 +137,6 @@ export function validate(p: Parsed): Parsed {
       throw new Error(`${p.district}/${r.name}: ${r.counts.length} counts for ${p.columns.length} columns, or not all counts`);
   if (p.rows.filter((r) => r.section === null).length !== 1) throw new Error(`${p.district}: expected one grand total row`);
   if (!p.rows.some((r) => r.section !== null)) throw new Error(`${p.district}: no voting centre sections`);
-  if (!p.updated) throw new Error(`${p.district}: no "Last updated" time`);
   const kinds = (k: Kind) => p.columns.filter((c) => c.kind === k).length;
   const [candidates, missorts] = [kinds("candidate"), kinds("missort")];
   if (p.count === "2cp" ? candidates !== 2 || missorts !== 1 : missorts !== 0)

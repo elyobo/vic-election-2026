@@ -78,8 +78,12 @@ jobs:
       - run: |
           git add -A
           git diff --cached --quiet && exit 0
+          # A declared district's snapshot has no time, so with every district declared there's none.
+          at=$(awk -F, 'FNR == 2 { print $2 }' *.csv | sort | tail -1)
+          message="Results as at $at"
+          [ -n "$at" ] || message="All districts declared"
           git -c user.name="github-actions[bot]" -c user.email="41898173+github-actions[bot]@users.noreply.github.com" \
-            commit -qm "Results as at $(awk -F, 'FNR == 2 { print $2 }' *.csv | sort | tail -1)"
+            commit -qm "$message"
           git push
 
   deploy:
