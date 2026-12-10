@@ -46,6 +46,8 @@ fi
 [ "$crawl" = 0 ] || [ "$crawl" = 3 ] || { echo "Crawl exited $crawl; not publishing." >&2; exit "$crawl"; }
 
 step "Building"
+# evidence build adds to build/ without clearing it, so old builds' files would pile up in the site.
+rm -rf evidence/build
 (cd evidence && npm run sources && npm run build)
 
 step "Publishing"
