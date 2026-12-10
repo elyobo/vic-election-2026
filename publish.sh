@@ -33,8 +33,11 @@ git fetch -q "$remote" data
 git -C data add -A
 tree=$(git -C data write-tree)
 if [ "$tree" != "$(git rev-parse "$remote/data^{tree}")" ]; then
-  commit=$(git -C data commit-tree "$tree" -p "$remote/data" \
-    -m "Results as at $(cd data && awk -F, 'FNR == 2 { print $2 }' *.csv | sort | tail -1)")
+  # A declared district's snapshot has no time, so with every district declared there's none.
+  at=$(cd data && awk -F, 'FNR == 2 { print $2 }' *.csv | sort | tail -1)
+  message="Results as at $at"
+  [ -n "$at" ] || message="All districts declared"
+  commit=$(git -C data commit-tree "$tree" -p "$remote/data" -m "$message")
   git push -q "$remote" "$commit:refs/heads/data"
   git -C data reset -q --soft "$commit"
 fi
