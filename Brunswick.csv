@@ -1,6 +1,6 @@
 section,venue,"FARMER, Naomi","MARGELIS, John","PULFORD, Adam","HELMAN, Adam","ROSE, India","STEGER, Gabe","AMANATIDIS, Jack","YUAN, Melissa",Informal votes,Total votes polled
-updated,2026-12-09T17:00:02,Victorian Socialists,Liberal,The Greens,One Nation Victoria,Animal Justice Party,Australian Labor Party,,,,
-,Total first preference votes,8557,6279,21105,2368,846,7610,249,755,2427,50196
+updated,2026-12-11T09:00:02,Victorian Socialists,Liberal,The Greens,One Nation Victoria,Animal Justice Party,Australian Labor Party,,,,
+,Total first preference votes,8643,6311,21299,2383,850,7669,249,761,2453,50618
 Ordinary votes,Blyth,218,57,455,37,17,104,3,16,45,952
 Ordinary votes,Brunswick,194,45,395,19,9,92,3,35,28,820
 Ordinary votes,Brunswick East,335,108,730,48,25,162,5,16,66,1495
@@ -23,13 +23,13 @@ Ordinary votes,Merri-bek,56,19,100,13,8,45,2,5,15,263
 Ordinary votes,Mitchell Street,245,88,401,57,19,153,13,13,69,1058
 Ordinary votes,Ordinary votes total,3099,1400,7139,533,250,2247,67,257,716,15708
 Early voting centres,Brunswick - EVC 1,756,718,1787,387,86,891,21,89,296,5031
-Early voting centres,Brunswick - EVC 2,1037,1048,2705,206,98,1105,13,82,240,6534
-Early voting centres,Brunswick - EVC 3,1769,887,4252,392,133,1296,55,129,485,9398
+Early voting centres,Brunswick - EVC 2,1037,1048,2706,206,98,1105,13,82,240,6535
+Early voting centres,Brunswick - EVC 3,1769,887,4252,390,133,1296,55,129,485,9396
 Early voting centres,Brunswick - MEVC,29,4,39,5,0,19,0,3,8,107
-Early voting centres,Other early votes,903,822,2351,322,93,786,30,72,370,5749
-Early voting centres,Early votes total,4494,3479,11134,1312,410,4097,119,375,1399,26819
-Declaration votes,Absent votes,457,252,1047,116,41,314,11,27,162,2427
+Early voting centres,Other early votes,907,822,2355,323,93,793,30,72,372,5767
+Early voting centres,Early votes total,4498,3479,11139,1311,410,4104,119,375,1401,26836
+Declaration votes,Absent votes,457,251,1049,117,41,314,11,28,162,2430
 Declaration votes,Marked as voted votes,0,1,1,1,1,0,0,0,0,4
 Declaration votes,Postal votes,506,1147,1782,405,144,952,52,96,150,5234
-Declaration votes,Provisional votes,1,0,2,1,0,0,0,0,0,4
-Declaration votes,Declaration votes total,964,1400,2832,523,186,1266,63,123,312,7669
+Declaration votes,Provisional votes,83,33,189,16,4,52,0,5,24,406
+Declaration votes,Declaration votes total,1046,1432,3021,539,190,1318,63,129,336,8074
