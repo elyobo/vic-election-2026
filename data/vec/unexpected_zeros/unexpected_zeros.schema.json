@@ -1,0 +1,1 @@
+[{"name":"district","evidenceType":"string","typeFidelity":"inferred"},{"name":"candidate","evidenceType":"string","typeFidelity":"inferred"},{"name":"venue","evidenceType":"string","typeFidelity":"inferred"},{"name":"formal","evidenceType":"number","typeFidelity":"inferred"},{"name":"expected","evidenceType":"number","typeFidelity":"inferred"}]
