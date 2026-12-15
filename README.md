@@ -4,7 +4,7 @@ Scrapes the Victorian Electoral Commission's 2026 state election results pages (
 
 **Site: https://elyobo.github.io/vic-election-2026/**
 
-A GitHub Actions workflow rebuilds and redeploys it hourly while the count runs.
+It was rebuilt hourly during the count.
 
 ## Running locally
 
